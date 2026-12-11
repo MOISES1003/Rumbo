@@ -1,0 +1,51 @@
+@theme inline {
+  --color-background: var(--rumbo-background);
+  --color-foreground: var(--rumbo-foreground);
+  --color-surface: var(--rumbo-surface);
+  --color-primary: var(--rumbo-primary);
+  --color-accent: var(--rumbo-accent);
+  --color-success: var(--rumbo-success);
+  --color-error: var(--rumbo-error);
+  --color-warning: var(--rumbo-warning);
+  --color-info: var(--rumbo-info);
+  --color-border: var(--rumbo-border);
+  --radius-card: 12px;
+}
+
+:root {
+  color-scheme: light;
+  --rumbo-background: #f8f9fd;
+  --rumbo-foreground: #20233a;
+  --rumbo-surface: #ffffff;
+  --rumbo-muted: #62677c;
+  --rumbo-primary: #5b5bd6;
+  --rumbo-accent: #e9a23b;
+  --rumbo-success: #248a5a;
+  --rumbo-error: #c33f4b;
+  --rumbo-warning: #b7791f;
+  --rumbo-info: #3478b8;
+  --rumbo-border: #e2e4ef;
+  --rumbo-shadow-small: 0 2px 8px rgb(32 35 58 / 8%);
+  --rumbo-shadow-medium: 0 8px 24px rgb(32 35 58 / 10%);
+  --rumbo-shadow-large: 0 24px 64px rgb(32 35 58 / 12%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --rumbo-background: #171923;
+    --rumbo-foreground: #f3f4fa;
+    --rumbo-surface: #222534;
+    --rumbo-muted: #b0b4c5;
+    --rumbo-primary: #9292ff;
+    --rumbo-accent: #f3bd55;
+    --rumbo-success: #55c58c;
+    --rumbo-error: #ff7b83;
+    --rumbo-warning: #f3bd55;
+    --rumbo-info: #77b7ed;
+    --rumbo-border: #383c50;
+    --rumbo-shadow-small: 0 2px 8px rgb(0 0 0 / 16%);
+    --rumbo-shadow-medium: 0 8px 24px rgb(0 0 0 / 20%);
+    --rumbo-shadow-large: 0 24px 64px rgb(0 0 0 / 24%);
+  }
+}

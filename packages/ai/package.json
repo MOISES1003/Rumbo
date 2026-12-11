@@ -1,0 +1,19 @@
+{
+  "name": "@rumbo/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rumbo/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20"
+  }
+}
