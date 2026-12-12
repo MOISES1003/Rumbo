@@ -11,7 +11,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@rumbo/core": "workspace:*"
+    "@ai-sdk/anthropic": "4.0.119",
+    "@ai-sdk/google": "4.0.138",
+    "@ai-sdk/groq": "4.0.94",
+    "@ai-sdk/openai": "4.0.133",
+    "@openrouter/ai-sdk-provider": "3.1.0",
+    "@rumbo/core": "workspace:*",
+    "ai": "7.1.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20"

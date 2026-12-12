@@ -11,14 +11,14 @@ Capturar preferencias persistentes de aprendizaje para que las generaciones se a
 - Campos: objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación (concisión/detalle, ejemplos y tono), preferencias de ejercicios y reglas personales.
 - Preferencia personal de práctica: cantidad de ejercicios por tema específico, con opciones iniciales de 5, 10 o 20.
 - Permitir editar el perfil en cualquier momento.
-- Inyectar el perfil automáticamente en cada generación.
+- Preparar el perfil como contexto global; su integración automática en generaciones se completa junto con el motor de lecciones de M3.
 - El contexto se combina en el orden global (perfil) → módulo → tema; cada nivel puede complementar o sobrescribir al anterior.
 - Salida por defecto en el idioma del perfil.
 
 ## Datos y límites
 
 - Persistir en `learner_profiles`: `user_id`, `goal`, `work_context`, `level`, `language`, `style` (JSONB), `custom_rules` (texto) y `practice_exercise_count`.
-- Campo libre: máximo 1.500 caracteres.
+- Objetivo general (`goal`): máximo 1.500 caracteres.
 - Reglas personales: máximo 10.
 - `practice_exercise_count` es una preferencia del usuario, no una configuración de `app_settings` ni del administrador. Validar que el valor seleccionado pertenezca a las opciones disponibles.
 - Los valores indicados son límites del spec general; si se vuelven configurables, leerlos mediante la configuración global de `core`.
@@ -34,7 +34,7 @@ Capturar preferencias persistentes de aprendizaje para que las generaciones se a
 - El usuario puede guardar y editar su perfil dentro de los límites definidos.
 - El usuario puede cambiar su cantidad de ejercicios de práctica y esa preferencia se aplica al generar ejercicios para cada tema específico.
 - La vista previa muestra el contenido que se incorporará al contexto.
-- Un test del constructor de prompts verifica que la generación incluya el perfil automáticamente y mantenga el orden de contextos.
+- Un test verifica que el contexto se componga en orden perfil → módulo → tema. Las generaciones de M3/M6 deben incluir este contexto automáticamente.
 
 ## Hitos y dependencias
 

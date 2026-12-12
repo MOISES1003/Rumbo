@@ -1,17 +1,17 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-## Esta NO es la versión de Next.js que conoces
+## This is NOT the Next.js you know
 
-Esta versión incluye cambios que rompen la compatibilidad (breaking changes): las API, las convenciones y la estructura de archivos pueden diferir de los datos con los que fuiste entrenado. Antes de escribir código, consulta la guía correspondiente en `node_modules/next/dist/docs/` (la ruta se resuelve desde el directorio de este archivo; en monorepos, es posible que el paquete `next` no sea visible desde la raíz del repositorio). Presta atención a los avisos de obsolescencia (deprecación).
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-Este bloque es generado y reinsertado por `next dev`; puedes verificarlo en `node_modules/next/dist/server/lib/generate-agent-files.js`. Si lo eliminas de un *diff*, el cambio volverá a aparecer; incluirlo junto con tu trabajo ayuda a mantener el árbol de archivos limpio.
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 
-## Recordatorios de actualización de Next.js
+## Next.js upgrade reminders
 
-Los recordatorios de actualización emitidos por la CLI de Next.js instalada en este proyecto —durante la ejecución de `next dev` o `next build`— forman parte del flujo de trabajo `experimental.agentUpgrade`. Sigue las instrucciones proporcionadas en estos avisos, respetando al mismo tiempo cualquier indicación del usuario de no realizar dichas actualizaciones.
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->

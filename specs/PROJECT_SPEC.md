@@ -59,10 +59,10 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 
 - **Incluye:** formulario guiado + campo de texto libre.
 - **Campos:** objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación (conciso/detallado, con muchos ejemplos, tono), preferencias de ejercicios, reglas personales libres ("siempre usa ejemplos de minería").
-- **Funcionalidades:** editable en cualquier momento; vista previa de "cómo lo verá la IA"; se inyecta automáticamente en cada generación.
+- **Funcionalidades:** editable en cualquier momento; vista previa de "cómo lo verá la IA"; se prepara como contexto para su inyección automática cuando se implemente el motor de generación de M3.
 - **Niveles de contexto:** perfil global → contexto del módulo → instrucciones del tema (cada nivel complementa o sobrescribe al anterior).
 - **Preferencia personal de práctica:** cada usuario elige cuántos ejercicios de práctica quiere por tema (opciones iniciales: 5, 10 o 20). Esta preferencia pertenece al usuario y no es una configuración del administrador; no cambia el número global de preguntas del examen.
-- **Límites:** campo libre máx. 1 500 caracteres; reglas personales máx. 10.
+- **Límites:** objetivo general (`goal`) máx. 1 500 caracteres; reglas personales máx. 10.
 - **Aceptación:** al generar una lección, el prompt incluye el perfil sin que el usuario lo repita (verificable con test del constructor de prompts).
 
 ### M3 · Pasarela de IA (AI Gateway) y bóveda de keys
@@ -492,7 +492,7 @@ Son los valores por defecto. El administrador puede modificar la mayoría desde 
 Cada milestone termina con criterios de aceptación verificables. **No avanzar al siguiente sin cumplirlos.**
 
 **M0 · Fundaciones**
-Monorepo, TypeScript estricto, Biome, Vitest, CI básico, validación de `env`, Neon + Drizzle conectados, layout base y tokens de diseño.
+Monorepo, TypeScript estricto, Biome, Vitest, CI básico, validación de `env`, Neon conectado mediante Prisma ORM 7 y `@prisma/adapter-neon`, migraciones versionadas y seed de desarrollo, layout base y tokens de diseño.
 _Aceptación:_ `pnpm dev`, `typecheck`, `lint` y `test` pasan en limpio.
 
 **M1 · Acceso y perfil**

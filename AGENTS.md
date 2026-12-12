@@ -63,6 +63,8 @@ Regla de oro: **`apps/web` y `apps/mcp-server` son adaptadores delgados** que ll
 
 TypeScript estricto · Next.js (App Router) · React · Tailwind CSS · shadcn/ui · Motion (Framer Motion) · Prisma ORM 7 + `@prisma/adapter-neon` · Neon Postgres · Better Auth (Google OAuth) · Vercel AI SDK (`ai`) · Zod · TanStack Query · react-hook-form · react-markdown + remark-gfm + rehype-katex + shiki · next-intl · Vitest · Playwright · pnpm · Biome (lint + format).
 
+Prisma ORM 7 es el único ORM del proyecto. No añadir Drizzle ni adaptadores o migraciones de Drizzle; todo acceso a datos y toda migración se gestionan con Prisma.
+
 Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qué hace falta.
 
 ## 6. Reglas de arquitectura

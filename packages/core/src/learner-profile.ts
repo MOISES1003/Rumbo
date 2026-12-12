@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const learnerProfileSchema = z.object({
-  goal: z.string().trim().min(1).max(500),
+  goal: z.string().trim().min(1).max(1500),
   workContext: z.string().trim().max(500),
   level: z.string().trim().min(1).max(80),
   language: z.string().trim().min(2).max(35),

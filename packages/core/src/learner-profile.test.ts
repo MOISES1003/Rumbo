@@ -20,6 +20,21 @@ describe("learnerProfileSchema", () => {
     expect(learnerProfileSchema.safeParse(validProfile).success).toBe(true);
   });
 
+  it("allows goals up to 1,500 characters and rejects longer goals", () => {
+    expect(
+      learnerProfileSchema.safeParse({
+        ...validProfile,
+        goal: "x".repeat(1500),
+      }).success,
+    ).toBe(true);
+    expect(
+      learnerProfileSchema.safeParse({
+        ...validProfile,
+        goal: "x".repeat(1501),
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects more than ten personal rules or unsupported counts", () => {
     expect(
       learnerProfileSchema.safeParse({

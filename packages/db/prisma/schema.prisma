@@ -31,23 +31,76 @@ enum AIProvider {
   @@map("ai_provider")
 }
 
+enum TopicCreationMode {
+  full
+  quick
+  imported
+
+  @@map("topic_creation_mode")
+}
+
+enum TopicStatus {
+  pending
+  active
+  completed
+
+  @@map("topic_status")
+}
+
+enum SyllabusImportStatus {
+  draft
+  confirmed
+
+  @@map("syllabus_import_status")
+}
+
+enum LessonStage {
+  notes
+  reading
+  exercises
+  review
+  final_quiz
+
+  @@map("lesson_stage")
+}
+
+enum LessonStatus {
+  generating
+  ready
+  failed
+  cancelled
+
+  @@map("lesson_status")
+}
+
+enum QuizScope {
+  study_topic
+  general_topic
+
+  @@map("quiz_scope")
+}
+
 model User {
-  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name               String
-  email              String          @unique(map: "users_email_unique")
-  emailVerified      Boolean         @default(false) @map("email_verified")
-  image              String?
-  role               UserRole        @default(user)
-  status             UserStatus      @default(active)
-  aiEnabled          Boolean         @default(false) @map("ai_enabled")
-  onboardingComplete Boolean         @default(false) @map("onboarding_complete")
-  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  sessions           Session[]
-  accounts           Account[]
-  learnerProfile     LearnerProfile?
-  aiCredentials      AICredential[]
-  settingsUpdated    AppSetting[]    @relation("settingUpdater")
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String
+  email                String                @unique(map: "users_email_unique")
+  emailVerified        Boolean               @default(false) @map("email_verified")
+  image                String?
+  role                 UserRole              @default(user)
+  status               UserStatus            @default(active)
+  aiEnabled            Boolean               @default(false) @map("ai_enabled")
+  onboardingComplete   Boolean               @default(false) @map("onboarding_complete")
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions             Session[]
+  accounts             Account[]
+  learnerProfile       LearnerProfile?
+  aiCredentials        AICredential[]
+  aiGenerationRequests AIGenerationRequest[]
+  settingsUpdated      AppSetting[]          @relation("settingUpdater")
+  studyModules         StudyModule[]
+  quizAttempts         QuizAttempt[]
+  exerciseAttempts     ExerciseAttempt[]
 
   @@map("users")
 }
@@ -142,4 +195,143 @@ model LearnerProfile {
   user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("learner_profiles")
+}
+
+model StudyModule {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  title           String
+  description     String           @default("")
+  objective       String           @default("")
+  icon            String           @default("book")
+  color           String           @default("primary")
+  archivedAt      DateTime?        @map("archived_at") @db.Timestamptz(6)
+  position        Int              @default(0)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topics          Topic[]
+  syllabusImports SyllabusImport[]
+
+  @@unique([id, userId], map: "study_modules_id_user_id_unique")
+  @@index([userId, archivedAt, position], map: "study_modules_user_archived_position_idx")
+  @@map("study_modules")
+}
+
+model Topic {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  moduleId     String            @map("module_id") @db.Uuid
+  parentId     String?           @map("parent_id") @db.Uuid
+  title        String
+  description  String            @default("")
+  mode         TopicCreationMode
+  status       TopicStatus       @default(pending)
+  instructions String            @default("")
+  position     Int               @default(0)
+  startedAt    DateTime?         @map("started_at") @db.Timestamptz(6)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  module       StudyModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  parent       Topic?            @relation("TopicTree", fields: [parentId, moduleId], references: [id, moduleId], onDelete: Cascade)
+  children     Topic[]           @relation("TopicTree")
+  lessons      Lesson[]
+  quizzes      Quiz[]
+
+  @@unique([id, moduleId], map: "topics_id_module_id_unique")
+  @@index([moduleId, parentId, position], map: "topics_module_parent_position_idx")
+  @@index([moduleId, status], map: "topics_module_status_idx")
+  @@map("topics")
+}
+
+model Lesson {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topicId      String       @map("topic_id") @db.Uuid
+  stage        LessonStage
+  content      Json
+  status       LessonStatus @default(generating)
+  promptVersion String      @map("prompt_version")
+  model        String
+  version      Int          @default(1)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  topic        Topic        @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  exerciseAttempts ExerciseAttempt[]
+
+  @@unique([topicId, stage, version], map: "lessons_topic_stage_version_unique")
+  @@index([topicId, stage, status], map: "lessons_topic_stage_status_idx")
+  @@map("lessons")
+}
+
+model Quiz {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  topicId    String    @map("topic_id") @db.Uuid
+  scope      QuizScope
+  questions  Json
+  passScore  Int       @map("pass_score")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  topic      Topic     @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  attempts   QuizAttempt[]
+
+  @@index([topicId, scope], map: "quizzes_topic_scope_idx")
+  @@map("quizzes")
+}
+
+model QuizAttempt {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quizId       String   @map("quiz_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  answers      Json
+  score        Int
+  passed       Boolean
+  weakConcepts String[] @default([]) @map("weak_concepts")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  quiz         Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "quiz_attempts_user_created_idx")
+  @@index([quizId, userId, createdAt], map: "quiz_attempts_quiz_user_created_idx")
+  @@map("quiz_attempts")
+}
+
+model ExerciseAttempt {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  lessonId   String   @map("lesson_id") @db.Uuid
+  exerciseId String   @map("exercise_id")
+  answer     String
+  isCorrect  Boolean  @map("is_correct")
+  feedback   Json
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson     Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "exercise_attempts_user_created_idx")
+  @@index([lessonId, userId], map: "exercise_attempts_lesson_user_idx")
+  @@map("exercise_attempts")
+}
+
+model SyllabusImport {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  moduleId      String               @map("module_id") @db.Uuid
+  fileName      String               @map("file_name")
+  extractedText String               @map("extracted_text")
+  structure     Json
+  status        SyllabusImportStatus @default(draft)
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  module        StudyModule          @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([moduleId, status], map: "syllabus_imports_module_status_idx")
+  @@map("syllabus_imports")
+}
+
+model AIGenerationRequest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "ai_generation_requests_user_created_idx")
+  @@map("ai_generation_requests")
 }

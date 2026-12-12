@@ -10,3 +10,6 @@ allowBuilds:
   prisma: true
   sharp: false
   unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - "@ai-sdk/google@4.0.138"

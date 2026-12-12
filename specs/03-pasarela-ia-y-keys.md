@@ -1,6 +1,14 @@
 # M3 — Pasarela de IA y bóveda de keys
 
-**Estado:** definido por `specs/PROJECT_SPEC.md`; capacidades iniciales en M1 y robustez/failover en M6.
+**Estado:** la bóveda de keys del alcance M1 está implementada: validación, cifrado, listado seguro y borrado. La generación estructurada se implementará junto al motor de lecciones en el milestone M3. El límite persistente de generaciones por usuario se adelantó a M2 con aprobación explícita; failover, reintentos y robustez restante corresponden a M6.
+
+## Distribución por milestone
+
+- **M1 — Acceso y perfil (implementado):** validar keys al guardarlas, cifrarlas con AES-256-GCM, mostrar solo proveedor y `last4`, aplicar el límite configurable y permitir su eliminación.
+- **M3 — Motor de lecciones:** incorporar el contrato común de proveedor y generación estructurada para las etapas de lección; registrar los datos de uso de cada generación sin almacenar la key ni el prompt completo.
+- **M6 — Pulido y robustez:** failover entre keys propias habilitadas, timeout/reintentos y manejo robusto de errores.
+
+El límite horario está implementado para las generaciones disponibles actualmente en M2; deberá aplicarse también a las nuevas etapas de generación conforme se incorporen. Los demás requisitos describen el comportamiento final y no autorizan adelantar capacidades asignadas a milestones posteriores.
 
 ## Propósito y alcance
 

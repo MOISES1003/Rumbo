@@ -6,6 +6,10 @@ import { defineConfig } from "prisma/config";
 const packageRoot = fileURLToPath(new URL(".", import.meta.url));
 const workspaceRoot = resolve(packageRoot, "../..");
 
+if (!process.env.DATABASE_URL_UNPOOLED?.trim()) {
+  delete process.env.DATABASE_URL_UNPOOLED;
+}
+
 config({
   path: [
     resolve(workspaceRoot, "apps/web/.env.local"),

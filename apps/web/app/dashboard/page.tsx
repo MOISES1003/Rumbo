@@ -1,10 +1,14 @@
+import { learnerProfileSchema } from "@rumbo/core";
+import { db } from "@rumbo/db";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CredentialManager } from "@/components/credential-manager";
 import { DeleteAccountButton } from "@/components/delete-account-button";
+import { LearnerProfileForm } from "@/components/learner-profile-form";
 import { PageLoading } from "@/components/page-loading";
 import { SignOutButton } from "@/components/sign-out-button";
+import { StudyModuleWorkspace } from "@/components/study-module-workspace";
 import { loadAppSettings } from "@/lib/app-settings";
 import { getCurrentUser } from "@/lib/current-user";
 
@@ -31,10 +35,25 @@ async function DashboardContent() {
   if (!user) redirect("/");
   if (!user.onboardingComplete) redirect("/onboarding");
 
-  const [t, settings] = await Promise.all([
+  const [t, settings, profileRecord] = await Promise.all([
     getTranslations("Dashboard"),
     loadAppSettings(),
+    db.learnerProfile.findUnique({
+      where: { userId: user.id },
+      select: {
+        goal: true,
+        workContext: true,
+        level: true,
+        language: true,
+        style: true,
+        customRules: true,
+        practiceExerciseCount: true,
+      },
+    }),
   ]);
+  const profile = profileRecord
+    ? learnerProfileSchema.safeParse(profileRecord)
+    : null;
 
   return (
     <>
@@ -51,6 +70,24 @@ async function DashboardContent() {
           <DeleteAccountButton />
         </div>
       </section>
+      {profile?.success ? (
+        <LearnerProfileForm initialProfile={profile.data} />
+      ) : (
+        <p className="form-error" role="alert">
+          {t("profileLoadFailed")}
+        </p>
+      )}
+      {settings.ok ? (
+        <StudyModuleWorkspace
+          enabledProviders={settings.value.enabledAIProviders}
+          enabledTopicModes={settings.value.enabledTopicModes}
+          maximumActiveModules={settings.value.activeModulesPerUser}
+        />
+      ) : (
+        <p className="form-error" role="alert">
+          {t("settingsUnavailable")}
+        </p>
+      )}
       {settings.ok ? (
         <CredentialManager
           enabledProviders={settings.value.enabledAIProviders}
