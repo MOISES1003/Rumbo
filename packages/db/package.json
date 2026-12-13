@@ -1,32 +1,24 @@
 {
   "name": "@rumbo/db",
   "version": "0.1.0",
-  "private": true,
+  "description": "Prisma 7: schema, migraciones, seed y cliente Neon",
+  "main": "index.ts",
   "type": "module",
-  "exports": {
-    ".": "./src/index.ts",
-    "./env": "./src/env.ts"
-  },
   "scripts": {
     "db:generate": "prisma generate",
-    "db:migrate:create": "prisma migrate dev --create-only",
-    "db:migrate": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed",
+    "db:migrate:create": "prisma migrate make",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:reset": "prisma migrate reset",
     "db:studio": "prisma studio",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@prisma/adapter-neon": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "@rumbo/core": "workspace:*",
-    "dotenv": "^18.0.10",
-    "zod": "^4.6.7"
+    "@prisma/client": "^5.15.0",
+    "@prisma/adapter-neon": "^5.15.0",
+    "prisma": "^5.15.0",
+    "neon": "^9.15.5"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "prisma": "^7.10.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.7.0"
   }
 }

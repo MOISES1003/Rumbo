@@ -1,43 +1,44 @@
 # M2 — Perfil de aprendizaje ("contrato")
 
-**Estado:** definido por `specs/PROJECT_SPEC.md`; incorporación inicial en milestone M1.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en módulo M2.
 
 ## Propósito y alcance
 
-Capturar preferencias persistentes de aprendizaje para que las generaciones se adapten al usuario sin que deba repetirlas. Incluye formulario guiado, campo libre, edición y vista previa del perfil interpretado por la IA.
+Almacenar el "contrato" de aprendizaje del usuario que la IA siempre respeta en los prompts. Incluye campos objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación, preferencias de ejercicios y reglas personales libres.
 
-## Requisitos funcionales
+El perfil es editable en cualquier momento y se prepara como contexto para su inyección automática cuando se implemente el motor de generación de M3.
 
-- Campos: objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación (concisión/detalle, ejemplos y tono), preferencias de ejercicios y reglas personales.
-- Preferencia personal de práctica: cantidad de ejercicios por tema específico, con opciones iniciales de 5, 10 o 20.
-- Permitir editar el perfil en cualquier momento.
-- Preparar el perfil como contexto global; su integración automática en generaciones se completa junto con el motor de lecciones de M3.
-- El contexto se combina en el orden global (perfil) → módulo → tema; cada nivel puede complementar o sobrescribir al anterior.
-- Salida por defecto en el idioma del perfil.
+## Flujo y requisitos funcionales
 
-## Datos y límites
+1. Después del login/onboarding, el usuario accede a su perfil de aprendizaje.
+2. El perfil incluye campos: objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación (conciso/detallado, con muchos ejemplos, tono), preferencias de ejercicios (5, 10 o 20), reglas personales libres.
+3. El perfil es editable en cualquier momento desde la configuración.
+4. Cuando se genera una lección, el prompt incluye el perfil sin que el usuario lo repita (verificable con test del constructor de prompts).
+5. Los niveles de contexto: perfil global → contexto del módulo → instrucciones del tema (cada nivel complementa o sobrescribe al anterior).
 
-- Persistir en `learner_profiles`: `user_id`, `goal`, `work_context`, `level`, `language`, `style` (JSONB), `custom_rules` (texto) y `practice_exercise_count`.
-- Objetivo general (`goal`): máximo 1.500 caracteres.
-- Reglas personales: máximo 10.
-- `practice_exercise_count` es una preferencia del usuario, no una configuración de `app_settings` ni del administrador. Validar que el valor seleccionado pertenezca a las opciones disponibles.
-- Los valores indicados son límites del spec general; si se vuelven configurables, leerlos mediante la configuración global de `core`.
+## Datos e integración
 
-## Seguridad y validación
+- `learner_profiles`: user_id, goal, work_context, level, language, style (jsonb), custom_rules (text[]), practice_exercise_count.
+- Relación: perfil 1:1 con usuario.
+- Prisma ORM 7 define el esquema persistente y sus migraciones.
+- El perfil se inyecta automáticamente en el orden: reglas base → perfil del usuario → contexto del módulo → instrucciones del tema.
 
-- Validar entradas con Zod en el borde y asociar cada perfil al usuario autenticado.
-- Tratar el perfil como contexto de usuario, no como permiso para saltarse las reglas base del prompt.
-- El administrador no puede leer perfiles de otras cuentas; el rol de admin no cambia el filtro por `userId`.
+## Validación y seguridad
+
+- Cada usuario solo puede editar su propio perfil.
+- Validación Zod en el borde (formularios).
+- El perfil se filtra siempre por `userId` en todas las consultas.
+- No se permite acceder al perfil de otro usuario.
 
 ## Criterios de aceptación
 
-- El usuario puede guardar y editar su perfil dentro de los límites definidos.
-- El usuario puede cambiar su cantidad de ejercicios de práctica y esa preferencia se aplica al generar ejercicios para cada tema específico.
-- La vista previa muestra el contenido que se incorporará al contexto.
-- Un test verifica que el contexto se componga en orden perfil → módulo → tema. Las generaciones de M3/M6 deben incluir este contexto automáticamente.
+- Perfil editable en cualquier momento desde la configuración.
+- Al generar una lección, el prompt incluye el perfil del usuario (verificable con test).
+- El perfil se calcula en el orden: reglas base → perfil usuario → contexto módulo → instrucciones tema.
+- Un usuario normal no puede ver el perfil de otro usuario.
 
 ## Hitos y dependencias
 
-- **Milestone:** M1 — Acceso y perfil.
-- **Depende de:** M0; el onboarding de M1 coordina su creación.
-- **Consumidores:** M3/M6 y cualquier generación posterior que construya prompts.
+- **Milestone:** M2 — Perfil de aprendizaje.
+- **Depende de:** M1 — Autenticación y onboarding (usuario debe estar logueado).
+- Ver decisiones abiertas en §3 M2, §6 y §13 del spec general.

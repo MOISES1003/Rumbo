@@ -1,49 +1,40 @@
 # M8 — Progreso y dashboard
 
-**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación en milestone M4.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en módulo M8.
 
 ## Propósito y alcance
 
-Dar al usuario una vista fiable de sus módulos, avance, siguiente acción y temas previos. El estado visible debe reflejar la base de datos.
+Home, mapa del módulo, estadísticas simples. "Continuar donde me quedé", barra de progreso por módulo y tema, mapa tipo ruta con estados (bloqueado, en curso, completado), historial de temas pasados.
 
-## Requisitos funcionales
+## Flujo y requisitos funcionales
 
-- Home/dashboard con tarjetas de módulos y acción “Continuar donde me quedé”.
-- Mostrar barra de progreso por módulo y tema.
-- Mapa tipo ruta con estados `locked`, `available`, `in_progress` y `completed`.
-- Mostrar historial de temas pasados y resumen de avance.
-- El progreso agregado del módulo se calcula desde los temas asociados.
-- Mostrar avance de temas específicos, temas generales y módulo/curso, junto con las notas de evaluaciones disponibles.
-- Calcular progreso de finalización como temas específicos completados sobre el total de temas específicos confirmados en el temario del módulo.
-- "Continuar" reanuda primero el tema en curso; después recomienda el siguiente tema incompleto según el orden del temario. No generar contenido en segundo plano para toda una cola.
-- Mostrar por separado las notas de exámenes de temas generales. No mostrar un examen final de curso en el alcance actual; el sistema podrá incorporar ese tipo de evaluación en una fase futura.
-- La fórmula de una calificación global de curso queda **pendiente de definición**; no mostrar un agregado que parezca definitivo hasta acordar la fórmula.
+1. Home: muestra módulos y "Continuar donde me quedé".
+2. Mapa del módulo: nodos con estados (bloqueado, en curso, completado).
+3. Barra de progreso por módulo y tema.
+4. Historial de temas pasados.
+5. "Continuar" prioriza el tema en curso y después sugiere el siguiente tema incompleto según el orden del temario; no genera en segundo plano toda una cola.
 
-## Datos e integración
+## Mostrar avance
 
-- Estados de temas según §5 de `PROJECT_SPEC.md`; no crear estados incompatibles en la interfaz.
-- El servidor calcula o recupera el estado persistido; el cliente no es fuente de verdad.
-- Integrar resultados de M7 para desbloqueo y M4/M5 para la jerarquía.
-- Las ramas de temas generales son independientes. El estado `locked` solo se usa si hay una dependencia explícita; no bloquear un tema general porque otro está incompleto.
-- Consultas siempre limitadas al usuario autenticado.
+- Progreso de cada tema específico, tema general y módulo/curso.
+- Además de las notas de evaluaciones disponibles.
+- El progreso de finalización se calcula sobre los temas específicos confirmados en el temario.
 
-## UI/UX
+## Fórmula pendiente
 
-- Una acción principal clara, ubicación y progreso visibles.
-- Estados de carga, vacío y error diseñados.
-- Diseño mobile-first, navegación accesible y tokens definidos en M12/§8.
+- Fórmula de calificación general del módulo/curso; mostrar por separado las notas de los exámenes de temas generales hasta resolverla.
 
 ## Criterios de aceptación
 
-- La acción “Continuar” dirige al punto de estudio que corresponda al estado persistido.
-- Dashboard, barras y mapa coinciden con la base de datos después de cambios e intentos.
-- El progreso por módulo coincide con la proporción de temas específicos completados frente a los confirmados.
-- Se muestran notas de exámenes por tema general y se mantienen diferenciadas del porcentaje de progreso.
-- Los subtemas bloqueados, disponibles, en curso y completados se distinguen accesiblemente.
-- No se exponen datos ni métricas privadas de otras cuentas.
+- El estado visible siempre coincide con la base de datos.
 
 ## Hitos y dependencias
 
 - **Milestone:** M4 — Evaluación y progreso.
-- **Depende de:** M4/M5 para estructura, M6 para lecciones, M7 para aprobación y desbloqueo.
-- No se implementa examen final del módulo en el alcance actual; queda como extensión futura. La fórmula de calificación general también queda pendiente y no se debe inferir de las notas parciales.
+- **Depende de:** M1 — Autenticación y onboarding.
+- **Depende de:** M2 — Perfil de aprendizaje.
+- **Depende de:** M3 — Pasarela de IA y bóveda de keys.
+- **Depende de:** M4 — Módulos de estudio y M5 — Creación de temas.
+- **Depende de:** M6 — Motor de lecciones (etapas generadas).
+- **Depende de:** M7 — Evaluación y refuerzo.
+- Ver decisiones abiertas en §13 M8 y §14 de `PROJECT_SPEC.md`.

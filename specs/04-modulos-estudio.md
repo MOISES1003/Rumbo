@@ -1,38 +1,37 @@
 # M4 — Módulos de estudio
 
-**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación en milestone M2.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en módulo M4.
 
 ## Propósito y alcance
 
-Organizar el aprendizaje de cada usuario en módulos/cursos con objetivo propio, temas asociados y progreso agregado. La jerarquía pedagógica es **módulo/curso → tema general → tema específico (unidad de estudio)**. Ejemplo: Software → Arquitectura → Clean Architecture. Cada módulo admite temas creados con cualquiera de los tres modos de M5.
+CRUD de módulos/cursos, tarjetas en dashboard, progreso agregado. Un módulo es un curso o ruta de aprendizaje que el usuario sigue. Los módulos son independientes y no bloquean entre sí.
 
-## Requisitos funcionales
+## Flujo y requisitos funcionales
 
-- CRUD de módulos: título, descripción, objetivo, ícono y color.
-- Mostrar tarjetas de módulos en el dashboard, con progreso agregado.
-- Permitir archivar y reordenar módulos.
-- Máximo por defecto: 20 módulos activos por usuario; el valor se lee de configuración global y no se fija en los componentes.
-- El progreso agregado se calcula a partir de los temas del módulo.
-- Los temas generales son ramas independientes: iniciar o completar uno no bloquea el inicio de otro.
-- El usuario puede iniciar explícitamente un tema específico adelantado, aunque existan temas anteriores incompletos.
-- La eliminación de un módulo elimina sus datos dependientes conforme a las reglas de cascada del spec general.
+1. El usuario puede crear, editar, archivar y eliminar sus módulos.
+2. Cada módulo tiene: título, descripción, objetivo, ícono/color, posición.
+3. Los módulos se muestran en el dashboard como tarjetas con progreso.
+4. Un módulo puede tener múltiples temas (M5).
+5. Los temas dentro de un módulo son ramas independientes; completar una no bloquea las demás.
 
-## Datos y autorización
+## Jerarquía de aprendizaje
 
-- Persistencia en `study_modules`: `user_id`, título, descripción, objetivo, color, ícono, `archived_at` y posición.
-- Cada operación de lectura o escritura verifica propiedad y filtra por `userId`.
-- M5 administra temas; M8 presenta el progreso derivado. No duplicar su lógica aquí.
+módulo (curso) → tema general → tema específico/unidad de estudio. Ejemplo: Software → Arquitectura → Clean Architecture. Los temas generales son ramas independientes; iniciar o completar una rama no bloquea las demás.
+
+## Límites
+
+- Máx. 20 módulos activos por usuario.
 
 ## Criterios de aceptación
 
-- El propietario puede crear, editar, archivar y eliminar un módulo.
-- Se respeta el máximo de módulos activos configurado.
-- El progreso del módulo coincide con el estado de sus temas.
-- Un tema general puede estudiarse independientemente de las demás ramas del curso; iniciar un tema adelantado conserva el orden recomendado del temario sin convertirlo en un bloqueo.
-- Un usuario no puede leer ni modificar el módulo de otra cuenta.
+- Crear, editar, archivar y eliminar un módulo.
+- El progreso se calcula desde sus temas.
+- Las ramas generales son independientes; completar una no bloquea otras.
 
 ## Hitos y dependencias
 
-- **Milestone:** M2 — Módulos y creación de temas.
-- **Depende de:** M0/M1 para usuario autenticado y M13 para límites configurables.
-- **Integración:** M5 crea temas dentro del módulo; M8 presenta tarjetas y progreso.
+- **Milestone:** M4 — Módulos y creación de temas.
+- **Depende de:** M1 — Autenticación y onboarding (usuario logueado).
+- **Depende de:** M2 — Perfil de aprendizaje (el perfil se inyecta).
+- **Depende de:** M3 — Pasarela de IA y bóveda de keys (las keys están configuradas).
+- Ver decisiones abiertas en §13 M4 y §14 de `PROJECT_SPEC.md`.

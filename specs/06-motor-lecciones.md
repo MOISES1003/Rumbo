@@ -1,57 +1,43 @@
 # M6 — Motor de lecciones
 
-**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación en milestone M3.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en módulo M6.
 
 ## Propósito y alcance
 
-Generar, persistir y presentar el contenido de cada tema específico en etapas ordenadas. La experiencia agrupa las etapas internas en tres pasos visibles: **Aprender**, **Practicar** y **Evaluar**. Generar solo el contenido que se va a mostrar y reutilizarlo al volver a abrirlo.
+Flujo visible por tema específico: 1) Aprender (notes + reading), 2) Practicar (exercises + review), 3) Evaluar (final_quiz). Las cinco etapas internas mantienen esquemas y persistencia propios, pero la interfaz las agrupa en estos tres pasos.
 
-## Etapas y requisitos
+## Flujo y requisitos funcionales
 
-Agrupación visible:
+1. **Aprender** (`notes` + `reading`): Generación de apuntes y lectura de profundización.
+2. **Practicar** (`exercises` + `review`): Ejercicios de práctica con solución oculta y preguntas de repaso.
+3. **Evaluar** (`final_quiz`): Cuestionario final por tema.
 
-1. **Aprender:** `notes` → `reading`.
-2. **Practicar:** `exercises` → `review`.
-3. **Evaluar:** `final_quiz`.
+Las cinco etapas internas mantienen esquemas y persistencia propios, pero la interfaz las agrupa en estos tres pasos.
 
-El orden interno es invariable; no se muestran las cinco etapas como cinco pasos principales separados.
+## Funcionalidades
 
-- Generación perezosa por etapa, streaming y acción para cancelar.
-- Material organizado por tema y subtemas, con títulos, secciones, puntos clave y ejemplos; apuntes copiables y lectura de profundización con Markdown, código resaltado y fórmulas.
-- La IA devuelve únicamente datos estructurados validados con Zod. No genera HTML, componentes React, CSS ni interfaces; el frontend presenta el contenido usando componentes de diseño de la aplicación.
-- Permitir regenerar una etapa con instrucciones como “más simple” o “más ejemplos”.
-- Persistir y versionar contenido generado.
-- Límites aproximados de `max_tokens`: notes 1.500; reading 2.500; exercises 1.500; review 1.000; quiz 1.500.
-- Máximo inicial de 3 regeneraciones por etapa; valor configurable desde el servicio central de `core`.
+- Generación perezosa por etapa, con streaming y botón cancelar.
+- Material de estudio estructurado por subtemas, con puntos clave, secciones y ejemplos; la IA devuelve datos validados, nunca HTML, componentes ni código de interfaz.
+- Lectura de profundización con Markdown, código resaltado y fórmulas.
+- Regenerar una etapa con instrucción ("más simple", "más ejemplos").
+- Todo lo generado se guarda y versiona.
+- Al aprobar una evaluación, mostrar transición al siguiente tema recomendado. Solo generar la primera etapa del siguiente tema cuando el usuario continúe; el resto se genera cuando vaya a verlo.
 
-## Contratos y datos
+## Límites
 
-- `lessons`: tema/subtema, etapa, contenido JSON, estado, versión de prompt, modelo y número de versión.
-- Validar cada `lessons.content` con el esquema Zod específico de etapa antes de persistir.
-- Salidas de referencia: apuntes `{ title, keyPoints[], sections[], summary }`; lectura `{ markdown, glossary[], furtherTopics[] }`; ejercicios estructurados; repaso con preguntas/respuestas/explicaciones; cuestionario según M7.
-- Orden del contexto del prompt: reglas base → perfil → contexto de módulo → instrucciones de tema → tarea → datos externos.
-- Los ejercicios generados usan IDs estables, tipo de pregunta, enunciado, opciones cuando correspondan, respuesta esperada, criterios/rúbrica y explicación. La respuesta esperada no se envía al cliente antes del intento.
-
-## Seguridad y errores
-
-- Llamadas al proveedor solo en servidor; nunca representar Markdown con HTML crudo.
-- Un fallo de generación, cancelación o salida inválida no debe marcar contenido como exitoso ni reemplazar una versión válida sin confirmación.
-- Mostrar progreso, error recuperable y opción de reintento; respetar `AbortSignal`.
-- Tras aprobar, mostrar una transición que indique el siguiente tema recomendado. Si el usuario continúa, generar solo el primer contenido visible de ese tema; ejercicios y evaluación siguen bajo generación perezosa.
-- El contenido y las generaciones siempre se consultan filtrando propiedad del usuario.
+- `max_tokens` aproximado por etapa — notes 1 500, reading 2 500, exercises 1 500, review 1 000, quiz 1 500.
+- Máx. 3 regeneraciones por etapa.
 
 ## Criterios de aceptación
 
-- Abrir por primera vez un subtema genera únicamente la primera etapa requerida.
-- Reabrir una etapa guardada no invoca IA.
-- Cancelar interrumpe la generación activa según soporte del proveedor y deja un estado coherente.
-- La regeneración versiona el contenido y respeta el máximo configurado.
-- La información de aprendizaje se muestra organizada por secciones y subtemas; la salida de IA no contiene HTML ni código de interfaz.
-- Después de aprobar, el paso siguiente presenta el estado de preparación; al continuar, genera únicamente la primera etapa del siguiente tema y conserva las demás para cuando se soliciten.
-- Contenido inválido no se persiste como lección válida.
+- Abrir un subtema genera solo la primera etapa; volver a abrirlo no consume IA.
+- Cada etapa se guarda y versiona independientemente.
 
 ## Hitos y dependencias
 
 - **Milestone:** M3 — Motor de lecciones.
-- **Depende de:** M2 (temas/perfil), M3 (AI Gateway) y servicio de configuración central.
-- **Evaluación:** el cuestionario final se conecta con M7; progreso y desbloqueo se integran con M8.
+- **Depende de:** M1 — Autenticación y onboarding.
+- **Depende de:** M2 — Perfil de aprendizaje.
+- **Depende de:** M3 — Pasarela de IA y bóveda de keys.
+- **Depende de:** M4 — Módulos de estudio y M5 — Creación de temas (tema creado).
+- Ver decisiones abiertas en §13 M6 y §14 de `PROJECT_SPEC.md`.

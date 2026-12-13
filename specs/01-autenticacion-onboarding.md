@@ -1,17 +1,17 @@
 # M1 — Autenticación y onboarding
 
-**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en milestone M1.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en módulo M1.
 
 ## Propósito y alcance
 
-Permitir el acceso mediante Google y guiar a cada usuario nuevo hasta un perfil de aprendizaje y una key de IA válida. El usuario también puede elegir “explorar sin IA”; esa opción permite ver la interfaz, no generar contenido.
+Permitir el acceso mediante email y contraseña (principal) y Google OAuth (secundario). Guiar a cada usuario nuevo hasta un perfil de aprendizaje y una key de IA válida. El usuario también puede elegir "explorar sin IA"; esa opción permite ver la interfaz, no generar contenido.
 
-Incluye OAuth de Google, sesión, flujo inicial de tres pasos, cierre de sesión, eliminación de cuenta y datos, además del control de cuentas suspendidas. No incluye contraseñas propias ni otros proveedores de autenticación en el MVP.
+Incluye OAuth de Google, sesión, flujo inicial de 3 pasos (login → perfil → key), cierre de sesión, eliminación de cuenta y datos, además del control de cuentas suspendidas. Incluye contraseñas propias para el login principal.
 
 ## Flujo y requisitos funcionales
 
-1. El usuario inicia sesión con Google.
-2. Un usuario nuevo completa el perfil y configura una key válida, o selecciona explorar sin IA.
+1. El usuario inicia sesión con email y contraseña (login principal).
+2. Un usuario nuevo completa el perfil y configura una key válida, o selecciona "explorar sin IA".
 3. El onboarding no se considera completo hasta satisfacer una de esas alternativas.
 4. Al completar, llega al dashboard; un usuario existente entra directamente.
 5. El usuario puede cerrar sesión y solicitar eliminación de su cuenta y datos.
@@ -28,7 +28,8 @@ La cuenta se crea con rol `user`, salvo que el correo verificado coincida con `A
 
 ## Seguridad y validación
 
-- Solo Google OAuth en MVP; verificar en servidor la identidad y el estado de la cuenta.
+- Login principal: email y contraseña (Better Auth gestionado en servidor).
+- Google OAuth: opción secundaria; verificar en servidor la identidad y el estado de la cuenta.
 - Una cuenta suspendida no puede iniciar sesión ni generar contenido.
 - El borrado debe limitarse a los datos del usuario que lo solicita y respetar las reglas de privacidad y cascada del spec general.
 - Proteger rutas y acciones en servidor; no tratar la navegación de cliente como autorización.

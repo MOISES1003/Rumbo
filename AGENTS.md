@@ -1,4 +1,4 @@
-# AGENTS.md — Rumbo
+﻿# AGENTS.md — Rumbo
 
 > Este archivo se lee automáticamente al iniciar cada sesión. Es corto a propósito.
 > El detalle completo está en `specs/PROJECT_SPEC.md`. Si algo aquí choca con el spec, **este archivo manda**.
@@ -9,14 +9,15 @@
 
 Particularidades:
 
-- Cada usuario entra con Google y usa **su propia API key gratuita de IA** (BYOK). El proyecto no paga IA.
+- Cada usuario entra con su **cuenta de correo y contraseña** (registro normal). Google OAuth es una **opción secundaria** de login, no la principal.
 - Cada usuario tiene un **perfil de aprendizaje** ("contrato") que se inyecta siempre en los prompts.
 - El proyecto también es un **campo de práctica de MCP**: construimos un servidor MCP propio y usamos servidores MCP en desarrollo.
+- Las credenciales de usuario (API keys de IA) se cifran con AES-256-GCM y nunca se exponen en el cliente ni en el repo.
 
 ## 2. Cómo trabajar (obligatorio)
 
 1. Consulta `specs/00-indice-modulos.md`; lee la sección relevante de `specs/PROJECT_SPEC.md` y el spec del módulo afectado antes de tocar código.
-2. Trabaja **un milestone a la vez** (sección 13 del spec). No adelantes funcionalidades de milestones futuros.
+2. Trabaja **un módulo a la vez** (sección 13 del spec). No adelantes funcionalidades de módulos futuros.
 3. Para cambios que toquen más de 3 archivos o la base de datos: escribe primero un plan breve (5–10 líneas) y espera mi OK.
 4. No inventes APIs de librerías. Para cualquier librería, **consulta su documentación actual** (usa el MCP de documentación si está disponible) en vez de confiar en tu memoria. Las versiones cambian.
 5. Pequeño y verificable: commits chicos, cada uno con typecheck + lint + tests en verde.
@@ -57,11 +58,11 @@ packages/
 docs/             Decisiones (ADR) y notas
 ```
 
-Regla de oro: **`apps/web` y `apps/mcp-server` son adaptadores delgados** que llaman a los mismos servicios de `packages/core`. La lógica de negocio vive solo en `core`.
+**Regla de oro: `apps/web` y `apps/mcp-server` son adaptadores delgados** que llaman a los mismos servicios de `packages/core`. La lógica de negocio vive solo en `core`. Este es un **monolito modular**: cada módulo está bien organizado con sus funcionalidades exclusivas y las compartidas se integran desde `core`.
 
 ## 5. Stack fijado (no cambiar sin preguntar)
 
-TypeScript estricto · Next.js (App Router) · React · Tailwind CSS · shadcn/ui · Motion (Framer Motion) · Prisma ORM 7 + `@prisma/adapter-neon` · Neon Postgres · Better Auth (Google OAuth) · Vercel AI SDK (`ai`) · Zod · TanStack Query · react-hook-form · react-markdown + remark-gfm + rehype-katex + shiki · next-intl · Vitest · Playwright · pnpm · Biome (lint + format).
+TypeScript estricto · Next.js (App Router) · React · Tailwind CSS · shadcn/ui · Motion (Framer Motion) · Prisma ORM 7 + `@prisma/adapter-neon` · Neon Postgres · Better Auth (email/password + Google OAuth opcional) · Vercel AI SDK (`ai`) · Zod · TanStack Query · react-hook-form · react-markdown + remark-gfm + rehype-katex + shiki · next-intl · Vitest · Playwright · pnpm · Biome (lint + format).
 
 Prisma ORM 7 es el único ORM del proyecto. No añadir Drizzle ni adaptadores o migraciones de Drizzle; todo acceso a datos y toda migración se gestionan con Prisma.
 
@@ -88,7 +89,7 @@ Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qu�
 - Funciones cortas, una responsabilidad. Si un archivo pasa de ~250 líneas, dividirlo.
 - Comentarios: explican el **por qué**, no el qué.
 - Tests: cada servicio de `core` y cada esquema Zod crítico tiene test. Los prompts se prueban con respuestas simuladas (mocks), nunca llamando a una IA real en CI.
-- Commits: Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Ramas: `feat/<milestone>-<tema>`.
+- Commits: Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Ramas: `feat/<modulo>-<tema>`.
 
 ## 8. Reglas de IA y prompts
 
@@ -103,7 +104,7 @@ Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qu�
 
 - **Nunca** loguear, devolver al cliente ni commitear API keys. El cliente solo ve `last4`.
 - Las keys de usuario se cifran con **AES-256-GCM** (`ENCRYPTION_KEY` en variables de entorno). Se puede borrar la key en cualquier momento (hard delete).
-- `.env*` fuera de git. Mantener `.env.example` actualizado, sin valores reales.
+- `.env*` fuera de git. Mantener `.env.example` actualizado, **sin valores reales** (solo placeholders).
 - Validar tipo y tamaño de archivos subidos. Extraer texto en servidor; no ejecutar nada del archivo.
 - Rate limit de generaciones por usuario (ver spec §12).
 - Renderizar Markdown de la IA sin HTML crudo (sin `dangerouslySetInnerHTML`).
@@ -145,7 +146,7 @@ Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qu�
 
 ## 12. Definition of Done (por tarea)
 
-- [ ] Cumple los criterios de aceptación del milestone en el spec.
+- [ ] Cumple los criterios de aceptación del módulo en el spec.
 - [ ] typecheck, lint y tests en verde.
 - [ ] Estados de carga/vacío/error cubiertos si hay UI.
 - [ ] Sin secretos, sin `any`, sin textos de UI hardcodeados.
@@ -160,3 +161,71 @@ Dos usos, ambos intencionales:
 2. **Usar** servidores MCP durante el desarrollo (configurados en `.mcp.json`): documentación de librerías, Neon (solo ramas de desarrollo), Playwright para probar la UI, GitHub.
 
 Reglas: herramientas con nombres claros en `snake_case`, esquemas de entrada con Zod, descripciones que expliquen **cuándo** usarlas, errores legibles, y nunca devolver datos de otro usuario.
+
+---
+
+## 14. Organización por módulos (en lugar de milestones)
+
+Los specs ahora están organizados por **módulos funcionales**, no por milestones numerados. Cada módulo es una unidad independiente con:
+
+- **Propósito y alcance**: qué hace el módulo y qué incluye
+- **Flujo y requisitos funcionales**: pasos y datos necesarios
+- **Datos e integración**: tablas, esquemas, dependencias
+- **Validación y seguridad**: reglas Zod, filtros por userId
+- **Criterios de aceptación**: verificables al final del módulo
+
+### Módulos actuales:
+
+| Código | Módulo | Especificación |
+|--------|--------|----------------|
+| M1 | Autenticación y onboarding | specs/01-autenticacion-onboarding.md |
+| M2 | Perfil de aprendizaje | specs/02-perfil-aprendizaje.md |
+| M3 | Pasarela de IA y bóveda de keys | specs/03-pasarela-ia-y-keys.md |
+| M4 | Módulos de estudio | specs/04-modulos-estudio.md |
+| M5 | Creación de temas | specs/05-creacion-temas.md |
+| M6 | Motor de lecciones | specs/06-motor-lecciones.md |
+| M7 | Evaluación y refuerzo | specs/07-evaluacion-refuerzo.md |
+| M8 | Progreso y dashboard | specs/08-progreso-dashboard.md |
+| M9 | Notas y exportación | specs/09-notas-exportacion.md |
+| M10 | Servidor MCP propio | specs/10-servidor-mcp.md |
+| M11 | Ajustes y privacidad | specs/11-ajustes-privacidad.md |
+| M12 | Sistema de diseño | specs/12-sistema-diseno.md |
+| M13 | Administración y configuración global | specs/13-administracion-configuracion.md |
+
+**Regla:** No avances a un módulo hasta que el módulo actual tenga sus criterios de aceptación verificables.
+
+## 15. Autenticación: email/password como principal, Google como opción
+
+El flujo de acceso ahora es:
+
+1. **Login principal**: usuario y contraseña (registro + login con Better Auth)
+2. **Google OAuth**: opción secundaria para quienes ya tengan cuenta Google vinculada
+
+### Flujo detallado:
+
+1. **Nuevo usuario**: puede registrarse con correo y contraseña, o usar "Continuar con Google" como alternativa
+2. **Usuario existente**: login con correo y contraseña; Google disponible como alternativa
+3. **Onboarding**: después del login, usuario nuevo completa perfil de aprendizaje + configura key de IA (o elige "explorar sin IA")
+4. **Google OAuth**: cuando se usa, Better Auth gestiona el perfil y la asignación de rol `admin` si el correo verificado coincide con `ADMIN_EMAIL`
+5. **Perfil y key**: obligatorios para generar contenido con IA; "explorar sin IA" permite ver la interfaz sin generar
+
+**Notas importantes:**
+- Better Auth maneja el ciclo de vida de la sesión, el cifrado de contraseñas y la verificación de email
+- Google OAuth es opcional; ningún usuario está obligado a usarlo
+- El rol de admin se asigna automáticamente cuando el correo Google verificado coincide con `ADMIN_EMAIL`
+- Todas las rutas y acciones verifican el rol en el servidor, no solo el botón en la UI
+
+### Migración desde Google-primary:
+
+- Se añade el flujo de registro/login con correo/contraseña en `packages/core` y `apps/web/auth`
+- Las routes de `/auth/*` de Better Auth ya existen; se configuraron los proveedores
+- El onboarding permanece igual después del login inicial
+- No se elimina Google OAuth; sigue disponible como alternativa
+
+## 16. Protección de credenciales
+
+- El archivo `.env` contiene credenciales reales y **nunca debe commitearse ni compartirse**
+- `.env.example` tiene **solo placeholders** y se_versiona en el repo
+- Nunca exponer credenciales por MCP, logs o respuestas al cliente
+- El cliente solo ve `last4` de las keys de IA
+- Las keys se cifran con AES-256-GCM antes de guardarse en la BD

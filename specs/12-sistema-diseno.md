@@ -1,45 +1,52 @@
 # M12 — Sistema de diseño (transversal)
 
-**Estado:** transversal desde M0; evolución y accesibilidad dentro de los milestones.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; transversal a todos los módulos.
 
 ## Propósito y alcance
 
-Definir tokens y componentes visuales coherentes para todas las pantallas, con experiencia responsive, accesible y estados de interacción completos.
+Tokens de diseño: colores, tipografía, espaciado, movimiento. Componentes: tarjeta de módulo, mapa de ruta, visor de lección, visor de cuestionario. Aplicación: tokens ajustables, nunca hardcodeados en componentes.
 
-## Principios de interfaz
+## Tokens de diseño (ajustables por admin en §15)
 
-- Claridad primero: una acción principal por pantalla.
-- Siempre ubicar al usuario y mostrar progreso o continuidad.
-- Profundidad sutil, feedback continuo y microanimaciones no intrusivas.
-- Mobile-first; responsive en web, sin crear una app móvil nativa.
-- Modo claro y oscuro.
+- **Color primario:** índigo/violeta (`#5B5BD6` como base) con escala completa.
+- **Acento:** ámbar cálido para logros, progreso y llamadas a la acción secundarias.
+- **Semánticos:** éxito (verde), error (rojo), aviso (ámbar), info (azul).
+- **Superficies:** claro (fondo casi blanco, tarjetas blancas) y oscuro (fondo azul-gris profundo, tarjetas ligeramente elevadas).
+- **Tipografía:** una sans moderna para UI (Inter o Geist) y una mono para código (JetBrains Mono / Geist Mono). Escala: 12/14/16/18/20/24/30/36.
+- **Espaciado:** múltiplos de 4 px. **Radios:** 8 / 12 / 16 px. **Sombras:** 3 niveles.
+- **Movimiento:** 150–250 ms, curvas suaves, respeta `prefers-reduced-motion`.
 
-## Tokens y componentes
+## Componentes clave
 
-Usar los tokens propuestos en §8 de `PROJECT_SPEC.md`: índigo/violeta primario, acento ámbar, colores semánticos, superficies claras/oscuras, escalas tipográfica y de espaciado, radios y sombras. No inventar valores sueltos; los tokens pueden ajustarse como decisión de diseño explícita.
+- Tarjeta de módulo (ícono, color, progreso, "Continuar").
+- Mapa de ruta (nodos con estados bloqueado/actual/completado).
+- Visor de lección con navegación entre etapas y barra de progreso.
+- Visor de cuestionario (una pregunta a la vez, resultado final con repaso).
+- Visor del paso **Aprender** organizado por tema y subtemas, secciones, puntos clave, ejemplos y navegación visual; el frontend renderiza los datos mediante componentes, nunca HTML de interfaz generado por IA.
+- Flujo de estudio de tres pasos: **Aprender → Practicar → Evaluar**, con estado y avance visibles.
+- Pantalla de revisión de estructura (arrastrar, renombrar, eliminar).
+- Estados vacíos con ilustración sencilla y llamada a la acción.
 
-Componentes clave: tarjeta de módulo, mapa de ruta, asistente de creación de tema, visor de lección, visor de cuestionario, pantalla de revisión de estructura y estados vacíos con llamada a la acción.
+## Accesibilidad
 
-La experiencia de estudio presenta tres pasos visibles: **Aprender → Practicar → Evaluar**. En **Aprender**, organizar el material generado con navegación de subtemas, secciones, puntos clave, ejemplos y jerarquía visual; evitar bloques largos sin estructura. La IA aporta datos, no HTML ni componentes de interfaz: la presentación se implementa con componentes de la app y tokens existentes.
+- Contraste AA, foco visible, navegación por teclado, etiquetas ARIA, textos alternativos, tamaños táctiles ≥ 44 px.
 
-## Accesibilidad y estados
+## Aplicación
 
-- Contraste AA, foco visible, teclado, etiquetas ARIA y texto alternativo.
-- Objetivos táctiles de al menos 44 px.
-- Respetar `prefers-reduced-motion`.
-- Cada pantalla contempla carga (skeleton), vacío y error; generación muestra progreso y permite cancelar.
-- Textos de interfaz en archivos de mensajes con `next-intl`, no hardcodeados en componentes.
-
-## Criterios de aceptación
-
-- Flujos clave utilizables en móvil, teclado y temas claro/oscuro.
-- Componentes usan tokens compartidos y estados de carga/vacío/error diseñados.
-- El material de estudio se entiende visualmente por secciones y subtemas, sin depender de HTML producido por IA.
-- El progreso entre Aprender, Practicar y Evaluar queda visible y es navegable con teclado y tecnologías de asistencia.
-- Animación respeta movimiento reducido y controles conservan foco visible.
+- Los tokens son ajustables por el administrador en el panel `/admin` (§15).
+- Nunca se hardcodean colores ni espaciados sueltos en los componentes.
+- Los componentes usan los tokens del sistema, no valores fijos.
 
 ## Hitos y dependencias
 
-- **M0:** tokens y layout base.
-- **Transversal:** se aplica a M1–M11 y M13; el pulido de accesibilidad se completa en M6.
-- Stack y documentación vigentes según §§8 y 10 del spec general.
+- **Depende de:** M1 — Autenticación y onboarding.
+- **Depende de:** M2 — Perfil de aprendizaje.
+- **Depende de:** M3 — Pasarela de IA y bóveda de keys.
+- **Depende de:** M4 — Módulos de estudio y M5 — Creación de temas.
+- **Depende de:** M6 — Motor de lecciones.
+- **Depende de:** M7 — Evaluación y refuerzo.
+- **Depende de:** M8 — Progreso y dashboard.
+- **Depende de:** M11 — Ajustes y privacidad (para configuración de tokens).
+- **Depende de:** M13 — Administración y configuración global (admin configura tokens).
+
+**Nota:** Este módulo es transversal y se aplica durante la implementación de todos los demás módulos.

@@ -1,45 +1,64 @@
 # M10 — Servidor MCP propio
 
-**Estado:** v1 en milestone M5; capacidades avanzadas en M7.
+**Estado:** definido por `specs/PROJECT_SPEC.md`; implementación funcional en módulo M10.
 
 ## Propósito y alcance
 
-Exponer el dominio de estudio a clientes MCP usando herramientas, recursos y prompts; web y MCP deben invocar los mismos servicios de `packages/core`.
+Un servidor MCP que expone el dominio de estudio, de modo que tu IA de terminal pueda consultar y operar sobre tus módulos. Usa el SDK oficial de TypeScript (`@modelcontextprotocol/sdk`) con esquemas Zod.
 
-## Transporte y alcance por fase
+## Transportes
 
-- **M5 / v1:** transporte `stdio` local, tres herramientas de lectura y un recurso, probados con MCP Inspector y conectados a la terminal.
-- **M7 / avanzado:** herramientas de escritura, prompts reutilizables, transporte HTTP con autenticación y exportación Markdown/PDF.
-- El roadmap no especifica cuáles tres tools ni cuál resource forman el conjunto mínimo de v1; decidirlo antes de implementarlo, seleccionando del catálogo de §9.
+`stdio` en local (primero); HTTP remoto como ejercicio posterior (con autenticación).
 
-## Catálogo descrito en el spec general
+## Herramientas (tools)
 
-Herramientas de lectura: `list_modules`, `get_module`, `get_topic_tree`, `get_lesson`, `get_progress_summary`, `export_topic_notes`.
+| Tool | Tipo | Qué hace |
+|------|------|----------|
+| `list_modules` | lectura | Lista los módulos del usuario con progreso |
+| `get_module` | lectura | Detalle y temas de un módulo |
+| `get_topic_tree` | lectura | Árbol de temas/subtemas con estado |
+| `get_lesson` | lectura | Contenido de una etapa guardada |
+| `get_progress_summary` | lectura | Resumen de avance y conceptos débiles |
+| `create_study_module` | escritura | Crea un módulo |
+| `add_topic_from_outline` | escritura | Agrega un tema desde un esquema dado |
+| `record_quiz_result` | escritura | Registra un resultado (para pruebas) |
+| `export_topic_notes` | lectura | Devuelve los apuntes en Markdown |
 
-Herramientas de escritura posteriores: `create_study_module`, `add_topic_from_outline`, `record_quiz_result`.
+## Recursos (resources)
 
-Recursos: `rumbo://modules/{id}/syllabus`, `rumbo://modules/{id}/notes`, `rumbo://profile`.
+- `rumbo://modules/{id}/syllabus` — temario en Markdown.
+- `rumbo://modules/{id}/notes` — apuntes acumulados.
+- `rumbo://profile` — perfil de aprendizaje.
 
-Prompts posteriores: `study_session` y `weekly_review`.
+## Prompts
 
-## Reglas de seguridad e integración
+- `study_session` — "Guíame una sesión de estudio del módulo X usando mi perfil".
+- `weekly_review` — "Resume lo que avancé y dónde fallé".
 
-- Mismo dominio/servicios de `packages/core`; no duplicar lógica de negocio en el adaptador MCP.
-- Lectura por defecto; escritura requiere autenticación explícita y queda para la fase correspondiente.
-- Todas las operaciones se limitan a los datos del usuario autenticado; validar entradas con Zod.
-- Nunca exponer keys, incluso enmascaradas; no incluir herramientas administrativas.
-- Tools con nombres `snake_case`, descripciones que indiquen cuándo usarlas y errores corregibles.
-- Verificar confianza y permisos de servidores MCP usados durante desarrollo; Neon solo en ramas de desarrollo.
+## Reglas del servidor
 
-## Criterios de aceptación
+- Lectura por defecto; escritura solo con autenticación explícita.
+- Nada de keys, ni siquiera enmascaradas, salen por MCP.
+- Descripciones de cada tool que digan **cuándo** usarla.
+- Errores con mensajes que el modelo pueda entender y corregir.
+- Probar con **MCP Inspector** antes de conectarlo a la terminal.
 
-- v1: Inspector descubre y ejecuta tres tools de lectura y un resource sobre la cuenta propia.
-- La terminal puede listar módulos del usuario mediante MCP.
-- Pruebas demuestran que un usuario no accede a datos de otro y que ninguna respuesta contiene credenciales.
-- Herramientas de escritura no están disponibles sin autenticación explícita.
+## Ejercicios de aprendizaje sugeridos
+
+1. Tool de solo lectura (`list_modules`) y probarla con el Inspector.
+2. Agregar un recurso y comparar cuándo conviene recurso vs. tool.
+3. Agregar un prompt reutilizable.
+4. Añadir una tool de escritura con validación y confirmación.
+5. Pasar de stdio a HTTP con autenticación.
 
 ## Hitos y dependencias
 
-- **M5:** versión inicial de solo lectura.
-- **M7:** escritura, prompts, HTTP autenticado y extras.
-- **Depende de:** M4–M8 según servicio expuesto; el adaptador no altera los controles de autorización de `core`.
+- **Milestone:** M5 — Servidor MCP (v1).
+- **Depende de:** M1 — Autenticación y onboarding.
+- **Depende de:** M2 — Perfil de aprendizaje.
+- **Depende de:** M3 — Pasarela de IA y bóveda de keys.
+- **Depende de:** M4 — Módulos de estudio y M5 — Creación de temas.
+- **Depende de:** M6 — Motor de lecciones.
+- **Depende de:** M7 — Evaluación y refuerzo.
+- **Depende de:** M8 — Progreso y dashboard.
+- Ver decisiones abiertas en §13 M10 y §13 de `PROJECT_SPEC.md`.

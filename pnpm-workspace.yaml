@@ -1,15 +1,5 @@
 packages:
-  - apps/*
-  - packages/*
+  - 'packages/*'
+  - '!packages/node_modules'
 
-allowBuilds:
-  "@parcel/watcher": true
-  "@prisma/engines": true
-  "@swc/core": true
-  esbuild: true
-  prisma: true
-  sharp: false
-  unrs-resolver: false
 
-minimumReleaseAgeExclude:
-  - "@ai-sdk/google@4.0.138"

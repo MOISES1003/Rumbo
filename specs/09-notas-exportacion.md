@@ -1,35 +1,28 @@
 # M9 — Notas y exportación
 
-**Estado:** funcionalidad posterior; se mantiene fuera de los milestones iniciales.
+**Estado:** fase posterior a MVP; definida por `specs/PROJECT_SPEC.md`.
 
 ## Propósito y alcance
 
-Permitir exportar los apuntes de un tema a Markdown o PDF y guardar notas personales sobre cada lección.
+Exportar apuntes de un tema a Markdown/PDF; notas personales sobre cada lección.
 
-## Requisitos funcionales
+## Funcionalidades
 
-- Exportar apuntes de un tema a Markdown y PDF.
-- Crear y consultar notas personales vinculadas a la lección del usuario.
-- Mantener el contenido dentro de la cuenta propietaria; una exportación solo incluye contenido autorizado de esa cuenta.
+- Exportar apuntes de un tema a Markdown/PDF.
+- Notas personales sobre cada lección.
 
-## Datos y decisiones pendientes
+## Alcance actual
 
-El spec general no define modelo de datos para notas personales, formato exacto del PDF, alcance de exportación (una etapa o tema completo), ni política de almacenamiento/borrado. Definirlos antes de implementar, siguiendo el modelo de usuario y privacidad de §7.
-
-## Seguridad y presentación
-
-- No incluir contenido de otra cuenta en exportaciones.
-- Renderizar Markdown generado por IA sin HTML crudo.
-- Proveer estados de error y confirmación; no devolver una descarga parcial como exportación exitosa.
-
-## Criterios de aceptación
-
-- Usuario puede obtener exportación Markdown y PDF de los apuntes autorizados.
-- Notas personales quedan asociadas únicamente a la lección propia y pueden recuperarse en la experiencia de estudio.
-- El alcance de exportación y borrado queda documentado antes de aceptar el milestone.
+Fase posterior a MVP. No se implementa en esta iteración, pero se deja contemplado en el roadmap.
 
 ## Hitos y dependencias
 
-- **Milestone:** extras de M7 del roadmap general.
-- **Depende de:** M6 para contenido de lección y M11 para las reglas de privacidad/exportación de datos.
-- No adelantar al MVP ni asumir que exportar datos de cuenta es lo mismo que exportar apuntes.
+- **Depende de:** M1 — Autenticación y onboarding.
+- **Depende de:** M2 — Perfil de aprendizaje.
+- **Depende de:** M3 — Pasarela de IA y bóveda de keys.
+- **Depende de:** M4 — Módulos de estudio y M5 — Creación de temas.
+- **Depende de:** M6 — Motor de lecciones (lecciones generadas).
+- **Depende de:** M7 — Evaluación y refuerzo.
+- **Depende de:** M8 — Progreso y dashboard.
+
+**Nota:** Se considerará en una fase posterior después del MVP. Consulta §13 del spec general antes de iniciar cualquier trabajo.

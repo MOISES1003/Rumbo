@@ -487,41 +487,64 @@ Son los valores por defecto. El administrador puede modificar la mayoría desde 
 
 ---
 
-## 13. Roadmap por milestones
+## 13. Roadmap por módulos
 
-Cada milestone termina con criterios de aceptación verificables. **No avanzar al siguiente sin cumplirlos.**
+Los módulos se implementan uno a la vez. **No avances a un módulo hasta que el módulo actual tenga sus criterios de aceptación verificables.**
 
-**M0 · Fundaciones**
-Monorepo, TypeScript estricto, Biome, Vitest, CI básico, validación de `env`, Neon conectado mediante Prisma ORM 7 y `@prisma/adapter-neon`, migraciones versionadas y seed de desarrollo, layout base y tokens de diseño.
-_Aceptación:_ `pnpm dev`, `typecheck`, `lint` y `test` pasan en limpio.
+### M1 · Autenticación y onboarding
+Email/password login como principal, Google OAuth como opción secundaria. Onboarding de 3 pasos: perfil de aprendizaje → key de IA → dashboard.
+- **Aceptación:** usuario nuevo completa registro con email/contraseña o Google; perfil y key guardados cifrados; llega al dashboard.
 
-**M1 · Acceso y perfil**
-Google login, onboarding, perfil de aprendizaje, bóveda de keys (cifrado + validación), ajustes, rol de administrador y tabla `app_settings` con valores por defecto (incluida la nota mínima).
-_Aceptación:_ un usuario nuevo completa onboarding; su key queda cifrada y nunca vuelve al cliente.
+### M2 · Perfil de aprendizaje ("contrato")
+Formulario guiado con campos: objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación, preferencias de ejercicios, reglas personales.
+- **Aceptación:** perfil editable en cualquier momento; al generar lección, el prompt incluye el perfil inyectado automáticamente.
 
-**M2 · Módulos y creación de temas**
-CRUD de módulos, asistente de 3 modos, roadmap con IA, pantalla de revisión, importación de temario.
-_Aceptación:_ se crea un tema con cada modo y se confirma tras revisión.
+### M3 · Pasarela de IA y bóveda de keys
+Gestión de keys por proveedor, adaptadores, failover, registro de uso. Cifrado AES-256-GCM; UI solo muestra proveedor + últimos 4 caracteres.
+- **Aceptación:** con dos keys y la primera simulando 429, la generación se completa con la segunda. 3 keys por usuario por defecto.
 
-**M3 · Motor de lecciones**
-Generación perezosa por etapa con streaming, guardado, regeneración, visor de lección.
-_Aceptación:_ reabrir una lección no consume IA.
+### M4 · Módulos de estudio
+CRUD de módulos/cursos, tarjetas en dashboard, progreso agregado. Título, descripción, objetivo, ícono/color, archivar, reordenar.
+- **Aceptación:** crear, editar, archivar y eliminar un módulo; el progreso se calcula desde sus temas.
 
-**M4 · Evaluación y progreso**
-Ejercicios, repaso, cuestionario, desbloqueo, refuerzo, dashboard y mapa de ruta.
-_Aceptación:_ aprobar marca completado y recomienda el siguiente tema; reprobar ofrece refuerzo. Las ramas generales permanecen independientes.
+### M5 · Creación de temas (3 modos)
+Modo A — Temario completo con IA: usuario escribe el tema y nivel; IA propone ruta de subtemas. Modo B — Aprendizaje rápido: 1 a 3 lecciones con lo esencial. Modo C — Cargar mi temario: pegar texto o subir PDF/DOCX/TXT/MD → extracción → IA lo estructura → pantalla de revisión obligatoria → confirmar.
+- **Aceptación:** subir un PDF de temario produce una estructura editable; nada se guarda como definitivo sin confirmación.
 
-**M5 · Servidor MCP (v1)**
-Servidor stdio con 3 tools de lectura, 1 recurso, probado con Inspector y conectado a la terminal.
-_Aceptación:_ la IA de terminal lista tus módulos mediante MCP.
+### M6 · Motor de lecciones
+Flujo por tema específico: 1) Aprender (notes + reading), 2) Practicar (exercises + review), 3) Evaluar (final_quiz). Generación perezosa por etapa con streaming y botón cancelar.
+- **Aceptación:** reabrir una lección no consume IA. Cada etapa se guarda y versiona.
 
-**M6 · Pulido y robustez**
-Failover entre keys, rate limit, estados de error, accesibilidad, tests E2E, rendimiento, y panel de administración completo (§15).
+### M7 · Evaluación y refuerzo
+Ejercicios de práctica con solución oculta, preguntas de repaso, examen final de cada tema general. Preguntas de opción múltiple, verdadero/falso y respuesta corta. Explicación de cada respuesta. Nota mínima definida por el administrador (70% por defecto).
+- **Aceptación:** aprobar marca el tema específico como completado y recomienda el siguiente; reprobar ofrece refuerzo.
 
-**M7 · MCP avanzado y extras**
-Tools de escritura, prompts, transporte HTTP con auth, exportación a PDF/Markdown.
+### M8 · Progreso y dashboard
+Home, mapa del módulo, estadísticas simples. "Continuar donde me quedé", barra de progreso por módulo y tema, mapa tipo ruta con estados (bloqueado, en curso, completado), historial de temas pasados.
+- **Aceptación:** el estado visible siempre coincide con la base de datos.
+
+### M9 · Notas y exportación
+Exportar apuntes de un tema a Markdown/PDF; notas personales sobre cada lección.
+- **Alcance actual:** fase posterior a MVP.
+
+### M10 · Servidor MCP propio
+Servidor stdio que expone el dominio de estudio como herramientas/recursos. Tools de lectura y escritura con esquemas Zod.
+- **Aceptación:** la IA de terminal lista tus módulos mediante MCP.
+
+### M11 · Ajustes y privacidad
+Editar perfil, gestionar keys, idioma, tema claro/oscuro, exportar mis datos, eliminar cuenta. Aviso visible sobre planes gratuitos de proveedores.
+- **Aviso visible:** los planes gratuitos de algunos proveedores pueden usar el contenido enviado para mejorar sus productos; no ingreses datos personales sensibles.
+
+### M12 · Sistema de diseño (transversal)
+Tokens de diseño: colores, tipografía, espaciado, movimiento. Componentes: tarjeta de módulo, mapa de ruta, visor de lección, visor de cuestionario.
+- **Aplicación:** tokens ajustables, nunca hardcodeados en componentes.
+
+### M13 · Administración y configuración global
+Panel `/admin`, un solo administrador (definido por `ADMIN_EMAIL`). Configuración con valores por defecto y registro de auditoría. El admin también es estudiante con su misma cuenta.
+- **Aceptación:** con `ADMIN_EMAIL` configurado, ese correo accede a `/admin` y cualquier otro recibe `403`. Es imposible tener dos administradores.
 
 ---
+
 
 ## 14. Decisiones abiertas / por verificar
 
