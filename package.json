@@ -1,0 +1,7 @@
+{
+  "name": "rumbo",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @rumbo/web dev"
+  }
+}

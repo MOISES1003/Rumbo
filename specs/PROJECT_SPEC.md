@@ -37,7 +37,7 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 
 ## 2. Flujos principales
 
-1. **Primer uso:** Google → perfil de aprendizaje → pegar API key (con mini tutorial) → dashboard.
+1. **Primer uso:** registro/login con email y contraseña (o Google como alternativa) → perfil de aprendizaje → configurar API key (con mini tutorial) o elegir "explorar sin IA" → dashboard.
 2. **Crear módulo de estudio:** nombre + objetivo del módulo.
 3. **Crear tema dentro del módulo:** elegir modo (temario completo con IA / aprendizaje rápido / cargar mi temario) → revisar estructura → confirmar.
 4. **Estudiar un tema específico:** Aprender → Practicar → Evaluar. Aprobar lo marca completado y recomienda el siguiente tema; no bloquea otras ramas generales ni impide iniciar un tema adelantado.
@@ -50,10 +50,10 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 
 ### M1 · Autenticación y onboarding
 
-- **Incluye:** Google OAuth, sesión, onboarding de 3 pasos, cierre de sesión, eliminación de cuenta y datos.
+- **Incluye:** registro y login con email/contraseña, Google OAuth como alternativa, sesión, onboarding de 3 pasos, cierre de sesión, eliminación de cuenta y datos.
 - **Funcionalidades:** el onboarding no se puede saltar hasta tener perfil y key válida (o elegir "explorar sin IA", que solo permite ver la interfaz).
-- **Límites:** solo Google en el MVP. Sin contraseñas propias.
-- **Aceptación:** un usuario nuevo llega al dashboard con perfil y key guardados; un usuario existente entra directo.
+- **Límites:** email/contraseña es el método principal; Google OAuth es opcional y secundario.
+- **Aceptación:** un usuario nuevo puede registrarse con email/contraseña o Google, llega al dashboard con perfil y key guardados (o en modo "explorar sin IA"); un usuario existente entra directo.
 
 ### M2 · Perfil de aprendizaje ("contrato")
 
@@ -206,7 +206,7 @@ rumbo/
 
 | Ruta                      | Pantalla                                  |
 | ------------------------- | ----------------------------------------- |
-| `/`                       | Landing breve + botón "Entrar con Google" |
+| `/`                       | Landing breve + acceso con email/contraseña y botón secundario "Continuar con Google" |
 | `/onboarding`             | Perfil → key de IA                        |
 | `/dashboard`              | Módulos + "Continuar"                     |
 | `/modules/[id]`           | Mapa/ruta del módulo y sus temas          |
@@ -321,6 +321,8 @@ interface LLMProvider {
 
 ## 8. Diseño (UI/UX)
 
+La especificación única y detallada del sistema visual, layout, sidebar, componentes, accesibilidad y criterios de aceptación está en [`specs/12-sistema-diseno.md`](./12-sistema-diseno.md). Esta sección resume sus principios y no debe contradecirla.
+
 ### Principios
 
 1. **Claridad primero:** una acción principal por pantalla.
@@ -431,7 +433,7 @@ Criterio de seguridad: cada servidor MCP es código que se ejecuta con tus permi
 | Animación          | Motion (Framer Motion)                          | Transiciones y progreso                                              |
 | Base de datos      | Neon Postgres                                   | Ramas para desarrollo                                                |
 | ORM                | Prisma ORM 7 + `@prisma/adapter-neon`           | Migraciones versionadas; URL directa para CLI y agrupada para la app |
-| Auth               | Better Auth (Google OAuth)                      | Alternativa: Auth.js; confirmar estado al implementar                |
+| Auth               | Better Auth (email/contraseña + Google OAuth opcional) | Registro, login, verificación de email, sesión y recuperación de contraseña |
 | IA                 | Vercel AI SDK (`ai`) + adaptadores propios      | Salida estructurada con Zod                                          |
 | Validación         | Zod                                             | En todos los bordes                                                  |
 | Datos en cliente   | TanStack Query                                  |                                                                      |
@@ -492,8 +494,8 @@ Son los valores por defecto. El administrador puede modificar la mayoría desde 
 Los módulos se implementan uno a la vez. **No avances a un módulo hasta que el módulo actual tenga sus criterios de aceptación verificables.**
 
 ### M1 · Autenticación y onboarding
-Email/password login como principal, Google OAuth como opción secundaria. Onboarding de 3 pasos: perfil de aprendizaje → key de IA → dashboard.
-- **Aceptación:** usuario nuevo completa registro con email/contraseña o Google; perfil y key guardados cifrados; llega al dashboard.
+Email/password login como principal, Google OAuth como opción secundaria. Onboarding de 3 pasos: perfil de aprendizaje → key de IA o "explorar sin IA" → dashboard.
+- **Aceptación:** usuario nuevo completa registro con email/contraseña o Google; perfil y key quedan guardados cifrados, o puede elegir "explorar sin IA"; llega al dashboard.
 
 ### M2 · Perfil de aprendizaje ("contrato")
 Formulario guiado con campos: objetivo general, contexto/orientación laboral, nivel actual, idioma, estilo de explicación, preferencias de ejercicios, reglas personales.
@@ -551,7 +553,7 @@ Panel `/admin`, un solo administrador (definido por `ADMIN_EMAIL`). Configuraci�
 - **Cuotas y términos de los proveedores gratuitos:** cambian seguido; revisar antes de implementar cada adaptador.
 - **Límites de ejecución en Vercel (plan gratuito):** confirmar duración máxima de funciones; usar streaming para evitar cortes.
 - **Neon:** confirmar condiciones actuales del plan gratuito (almacenamiento, suspensión por inactividad).
-- **Auth:** confirmar el estado actual de Better Auth / Auth.js al implementar.
+- **Auth:** confirmar la documentación vigente de Better Auth al implementar; email/contraseña es el flujo principal y Google OAuth es opcional.
 - **Cifrado de keys en BD vs. solo en el navegador:** este spec elige BD cifrada (funciona entre dispositivos); revisar si se prefiere ofrecer también la opción "solo en este dispositivo".
 - **Nombre del proyecto:** "Rumbo" es provisional.
 - **Idiomas de la UI:** español primero; estructura lista para inglés.
@@ -567,7 +569,7 @@ Existe **un solo administrador** en todo el sistema. Es quien define las reglas 
 ### 15.2 Cómo se define al administrador
 
 - El correo del administrador se declara en la variable de entorno `ADMIN_EMAIL` (nunca en el código ni en el repo).
-- Cuando alguien inicia sesión con Google y su correo **verificado** coincide con `ADMIN_EMAIL`, se le asigna `users.role = 'admin'`. Todos los demás tienen `role = 'user'`.
+- Cuando alguien inicia sesión y el correo de su cuenta está **verificado** y coincide con `ADMIN_EMAIL`, se le asigna `users.role = 'admin'`. Todos los demás tienen `role = 'user'`.
 - **Solo puede haber uno:** se garantiza con un índice único parcial en la base de datos (un único registro con `role = 'admin'`).
 - No existe pantalla ni endpoint para "hacer admin" a otra persona. Cambiar de administrador implica cambiar `ADMIN_EMAIL` y desplegar de nuevo.
 - Toda comprobación de rol se hace **en el servidor**, en cada acción y cada ruta de `/admin`. Ocultar un botón en la interfaz no cuenta como protección.
@@ -640,7 +642,7 @@ Los valores de la tabla son los de arranque; el administrador puede modificarlos
 
 ### 15.10 El administrador también es estudiante
 
-- La cuenta de administrador **no es un tipo de cuenta aparte**: es una cuenta normal con un permiso adicional. Entra con Google como cualquier persona, pasa por el mismo onboarding (perfil de aprendizaje + su propia API key) y tiene sus propios módulos, temas, progreso e historial.
+- La cuenta de administrador **no es un tipo de cuenta aparte**: es una cuenta normal con un permiso adicional. Entra con email/contraseña o Google, pasa por el mismo onboarding (perfil de aprendizaje + su propia API key) y tiene sus propios módulos, temas, progreso e historial.
 - **Navegación:** al iniciar sesión, el administrador llega al dashboard de estudio como cualquier usuario. En la barra de navegación aparece un enlace extra, **"Administración"**, visible solo para él, que lleva a `/admin`. Puede alternar entre "Estudiar" y "Administrar" sin cerrar sesión.
 - **Separación de datos:** el rol de administrador solo habilita las rutas y acciones de `/admin`. **No amplía el acceso a datos de otras personas.** Sus datos de estudio se consultan igual que los de cualquiera (siempre filtrados por `user_id`).
 - **Mismas reglas que un usuario:** por defecto, el administrador está sujeto a los mismos límites y a la misma nota mínima que el resto. Así vive la app como la vive un usuario real. Existe una configuración opcional, "aplicar límites al administrador" (activada por defecto), por si necesitas desactivarla temporalmente para pruebas.

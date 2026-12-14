@@ -212,13 +212,13 @@ El flujo de acceso ahora es:
 **Notas importantes:**
 - Better Auth maneja el ciclo de vida de la sesión, el cifrado de contraseñas y la verificación de email
 - Google OAuth es opcional; ningún usuario está obligado a usarlo
-- El rol de admin se asigna automáticamente cuando el correo Google verificado coincide con `ADMIN_EMAIL`
+- El rol de admin se asigna automáticamente cuando el correo de la cuenta está verificado y coincide con `ADMIN_EMAIL`
 - Todas las rutas y acciones verifican el rol en el servidor, no solo el botón en la UI
 
 ### Migración desde Google-primary:
 
 - Se añade el flujo de registro/login con correo/contraseña en `packages/core` y `apps/web/auth`
-- Las routes de `/auth/*` de Better Auth ya existen; se configuraron los proveedores
+- Las rutas de `/auth/*` deben exponer Better Auth desde el servidor; no asumir que la integración está completa hasta validarla
 - El onboarding permanece igual después del login inicial
 - No se elimina Google OAuth; sigue disponible como alternativa
 

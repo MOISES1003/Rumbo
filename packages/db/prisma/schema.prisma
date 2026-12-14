@@ -7,30 +7,77 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// users - Cuentas de usuario con Better Auth
-model Users {
+// Better Auth user and session tables
+model User {
   id            String      @id @default(uuid())
-  name          String?     // Nombre opcional
-  email         String      @unique(map: "users_email_key")
-  emailVerified DateTime?   // Cuándo se verificó el email
-  image         String?     // URL de imagen opcional
-  password      String?     // Contraseña hasheada (Better Auth)
+  name          String
+  email         String      @unique
+  emailVerified Boolean
+  image         String?
 
   // Roles y permisos
   role          String      @default("user") // "user" | "admin"
   status        String      @default("active") // "active" | "suspended"
+  onboardingCompleted Boolean @default(false)
+  explorationOnly     Boolean @default(false)
 
-  // Timestamps
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  // Relaciones inverse - SIN @relation args aquí, Prisma los inferirá
-  learnerProfiles LearnerProfile[]
+  sessions        Session[]
+  accounts        Account[]
+  learnerProfile  LearnerProfile?
   aiCredentials   AiCredentials[]
   studyModules    StudyModule[]
   topics          Topic[]
+  topicDrafts     TopicDraft[]
+  evaluationAttempts EvaluationAttempt[]
 
-  @@ unique([email])
+  @@map("Users")
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 // learner_profiles - Perfil de aprendizaje (M2) - creado en onboarding
@@ -38,16 +85,20 @@ model LearnerProfile {
   id            String      @id @default(uuid())
   userId        String      // FK a Users
 
-  goal          String?     // Objetivo general
-  workContext   String?     // Contexto u orientación laboral
-  level         String?     // Nivel actual
+  goal          String      @default("") // Objetivo general
+  workContext   String      @default("") // Contexto u orientación laboral
+  level         String      @default("") // Nivel actual
   language      String      @default("es") // Idioma
+  style         Json        @default("{}") // Preferencias de explicación
+  customRules   String[]    @default([]) // Reglas personales
   practiceCount Int         @default(5) // Ejercicios de práctica (5, 10 o 20)
 
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  user          Users       @relation(fields: [userId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
+
+  @@unique([userId])
 }
 
 // ai_credentials - Bóveda de keys de IA (M3) - creado después del perfil
@@ -56,13 +107,20 @@ model AiCredentials {
   userId        String      // FK a Users - único por usuario
 
   provider      String      // "google" | "anthropic" | "openai" | "groq" | "openrouter"
+  encryptedKey  String      @default("")
+  iv            String      @default("")
+  authTag       String      @default("")
+  keyVersion    Int         @default(1)
   last4         String      // Últimos 4 caracteres
   status        String      @default("active") // "active" | "revoked" | "expired"
+  lastCheckedAt DateTime?
 
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  user          Users       @relation(fields: [userId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 // study_modules - Módulos de estudio (M4) - después del onboarding
@@ -73,16 +131,22 @@ model StudyModule {
   title         String
   description   String?
   objective     String?
+  icon          String      @default("book-open")
+  color         String      @default("violet")
+  position      Int         @default(0)
+  archivedAt    DateTime?
 
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  @@ index([userId])
+  @@index([userId])
+  @@index([userId, archivedAt])
 
-  user          Users       @relation(fields: [userId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
 
   // Tópicos dentro del módulo
   topics        Topic[]
+  topicDrafts   TopicDraft[]
 }
 
 // topics - Tópicos (M5)
@@ -90,17 +154,108 @@ model Topic {
   id            String      @id @default(uuid())
   moduleId      String?     // FK a study_modules (opcional)
   userId        String      // FK a Users
+  parentId      String?
 
   title         String
+  mode          String      @default("full") // "full" | "quick" | "syllabus"
+  level         String?
+  position      Int         @default(0)
   status        String      @default("locked") // "locked" | "available" | "in_progress" | "completed"
 
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  module        StudyModule? @relation(fields: [moduleId], references: [id])
+  module        StudyModule? @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  parent        Topic?       @relation("TopicHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children      Topic[]      @relation("TopicHierarchy")
+  lessonStages  LessonStage[]
+  evaluationAttempts EvaluationAttempt[]
 
-  user          Users       @relation(fields: [userId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
 
   @@ index([moduleId])
   @@ index([userId])
+  @@index([parentId])
+}
+
+// topic_drafts - propuestas editables antes de confirmar un tema (M5)
+model TopicDraft {
+  id           String   @id @default(uuid())
+  userId       String
+  moduleId     String
+  mode         String   // "full" | "quick" | "syllabus"
+  level        String?
+  sourceText   String?
+  sourceName   String?
+  sourceMime   String?
+  proposal     Json
+  status       String   @default("draft") // "draft" | "confirmed" | "cancelled"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module       StudyModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([userId, moduleId])
+  @@index([status])
+}
+
+// lesson_stages - estado de generación por etapa de un tema específico (M6)
+model LessonStage {
+  id             String   @id @default(uuid())
+  topicId        String
+  stage          String   // "notes" | "reading" | "exercises" | "review" | "final_quiz"
+  status         String   @default("idle") // "idle" | "generating" | "ready" | "error" | "cancelled"
+  currentVersion Int      @default(0)
+  generationCount Int     @default(0)
+  errorMessage   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  topic          Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  versions       LessonVersion[]
+
+  @@unique([topicId, stage])
+  @@index([status])
+}
+
+model LessonVersion {
+  id          String   @id @default(uuid())
+  stageId     String
+  version     Int
+  content     Json
+  model       String?
+  promptVersion String  @default("v1")
+  createdAt   DateTime @default(now())
+
+  stage       LessonStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  @@unique([stageId, version])
+  @@index([stageId])
+}
+
+model EvaluationAttempt {
+  id             String   @id @default(uuid())
+  userId         String
+  topicId        String
+  kind           String   // "practice" | "quiz"
+  score          Float
+  passed         Boolean
+  passScore      Int
+  answers        Json
+  failedConcepts String[] @default([])
+  createdAt      DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic          Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, topicId])
+  @@index([topicId, kind])
+}
+
+model AppSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
 }

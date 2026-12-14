@@ -1,13 +1,38 @@
 {
-  "extends": "./tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./.next/",
-    "rootDir": "./"
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"],
+      "@rumbo/core": ["../../packages/core/src/index.ts"],
+      "@rumbo/ai": ["../../packages/ai/src/index.ts"],
+      "@rumbo/db": ["../../packages/db/index.ts"]
+    },
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "noEmit": true,
+    "incremental": true,
+    "resolveJsonModule": true,
+    "jsx": "preserve",
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
   "include": [
     "app/**/*",
     "components/**/*",
     "lib/**/*",
-    "messages/**/*"
+    "messages/**/*",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
   ]
 }

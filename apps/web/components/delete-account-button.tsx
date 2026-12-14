@@ -1,0 +1,39 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { authClient } from "../lib/auth-client";
+
+interface DeleteAccountButtonProps {
+  label: string;
+  confirmation: string;
+  errorMessage: string;
+}
+
+export function DeleteAccountButton({ label, confirmation, errorMessage }: DeleteAccountButtonProps) {
+  const router = useRouter();
+  const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function handleDelete() {
+    if (!window.confirm(confirmation)) return;
+    setError(undefined);
+    setIsPending(true);
+    const response = await fetch("/api/account/delete", { method: "DELETE" });
+    if (!response.ok) {
+      setError(errorMessage);
+      setIsPending(false);
+      return;
+    }
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <div>
+      <button className="nav-item" disabled={isPending} type="button" onClick={handleDelete}>{label}</button>
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+    </div>
+  );
+}
