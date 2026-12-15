@@ -5,6 +5,7 @@
   "main": "index.ts",
   "type": "module",
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:migrate:create": "prisma migrate make",
     "db:migrate": "prisma migrate deploy",
@@ -13,12 +14,15 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@rumbo/core": "workspace:*",
     "@prisma/client": "^5.15.0",
     "@prisma/adapter-neon": "^5.15.0",
     "prisma": "^5.15.0",
     "neon": "^9.15.5"
   },
   "devDependencies": {
-    "tsx": "^4.7.0"
+    "@types/node": "^20.14.2",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.5"
   }
 }

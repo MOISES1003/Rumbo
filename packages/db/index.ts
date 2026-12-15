@@ -1,12 +1,9 @@
-import { PrismaClient } from "@prisma/client";
+export { db } from "./src/client";
 export type { Prisma } from "@prisma/client";
-
-const globalForPrisma = globalThis as unknown as {
-  prisma?: PrismaClient;
-};
-
-export const db = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
-}
+export * from "./src/repositories/study-modules";
+export * from "./src/repositories/ai-models";
+export * from "./src/repositories/profile";
+export * from "./src/repositories/credentials";
+export * from "./src/repositories/topics";
+export * from "./src/repositories/evaluations";
+export * from "./src/repositories/lessons";

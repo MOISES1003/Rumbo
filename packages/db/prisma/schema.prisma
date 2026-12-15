@@ -32,6 +32,7 @@ model User {
   topics          Topic[]
   topicDrafts     TopicDraft[]
   evaluationAttempts EvaluationAttempt[]
+  adminAuditLogs  AdminAuditLog[]
 
   @@map("Users")
 }
@@ -106,7 +107,7 @@ model AiCredentials {
   id            String      @id @default(uuid())
   userId        String      // FK a Users - único por usuario
 
-  provider      String      // "google" | "anthropic" | "openai" | "groq" | "openrouter"
+  provider      String      // "google" (Rumbo solo admite Gemini)
   encryptedKey  String      @default("")
   iv            String      @default("")
   authTag       String      @default("")
@@ -258,4 +259,41 @@ model AppSetting {
   key       String   @unique
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+// ai_models - Catálogo de modelos de Gemini (M13)
+model AiModel {
+  id                 String    @id @default(uuid())
+  provider           String    @default("google")
+  modelId            String
+  displayName        String
+  status             String    @default("available") // "available" | "deprecated" | "unreachable"
+  source             String    @default("seed") // "seed" | "admin_key" | "user_key" | "runtime"
+  supportsStructured Boolean   @default(true)
+  firstSeenAt        DateTime  @default(now())
+  lastSeenAt         DateTime?
+  verifiedAt         DateTime?
+  deprecatedAt       DateTime?
+  lastErrorCode      String?
+  metadata           Json?
+
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([provider, modelId])
+  @@index([provider, status])
+}
+
+model AdminAuditLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  target    String
+  oldValue  Json?
+  newValue  Json?
+  createdAt DateTime @default(now())
+
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
 }
