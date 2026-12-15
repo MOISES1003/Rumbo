@@ -1,22 +1,24 @@
 {
   "name": "@rumbo/ui",
   "version": "0.1.0",
-  "description": "Componentes compartidos (shadcn/ui + tokens de diseño)",
+  "description": "Design tokens, base styles and shared components (spec M12)",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
   "type": "module",
   "scripts": {
-    "build": "tsc --build",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check --write"
+    "lint": "biome check",
+    "lint:fix": "biome check --write"
   },
   "dependencies": {
-    "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.376.0",
-    "radix3": "^1.1.0",
     "tailwind-merge": "^2.3.0"
   },
   "devDependencies": {
+    "@types/react": "^18.3.3",
     "biome": "*",
     "typescript": "^5.4.5"
   }

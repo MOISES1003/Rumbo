@@ -1,0 +1,62 @@
+/* Rumbo design tokens + base component styles (spec M12, PROJECT_SPEC §8).
+   Moved verbatim from apps/web/app/globals.css; page-specific styles stay in the web app. */
+:root {
+  --background: #f7f8fc;
+  --surface: #ffffff;
+  --surface-muted: #eef0f7;
+  --border: #dde1ec;
+  --text: #1b1e2b;
+  --text-muted: #626a7d;
+  --primary: #5b5bd6;
+  --primary-strong: #4545b8;
+  --danger: #c24152;
+  color: var(--text);
+  background: var(--background);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #11131A;
+    --surface: #191C25;
+    --surface-muted: #222632;
+    --border: #303746;
+    --text: #F4F5F8;
+    --text-muted: #AEB5C5;
+    --primary: #8585F2;
+    --primary-strong: #A3A3FF;
+    --accent: #F2BF5A;
+    --success: #58C995;
+    --danger: #F17888;
+    --warning: #F1C26B;
+    --info: #6EC4ED;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+
+.stack-form { display: grid; gap: 16px; margin-top: 28px; }
+.stack-form label { display: grid; gap: 7px; font-size: 0.875rem; font-weight: 600; }
+.stack-form input, .stack-form select { min-height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface); }
+.stack-form button, .secondary-button { min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; color: white; background: var(--primary); font-weight: 700; cursor: pointer; }
+.secondary-button { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+.status-pill { color: var(--primary-strong); font-size: 0.85rem; font-weight: 700; }
+.muted { color: var(--text-muted); line-height: 1.55; }
+
+.field { display: grid; gap: 7px; }
+.field label { font-size: 0.875rem; font-weight: 600; }
+.field input { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface); }
+.field input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgb(91 91 214 / 30%); outline-offset: 2px; }
+
+.button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 8px; color: white; background: var(--primary); font-weight: 700; cursor: pointer; }
+.button:hover { background: var(--primary-strong); }
+.button:disabled { cursor: wait; opacity: 0.65; }
+.button.secondary { color: var(--text); background: var(--surface-muted); }
+.button.secondary:hover { background: var(--border); }
+.danger-button { min-height: 42px; padding: 0 14px; border: 1px solid rgb(194 65 82 / 25%); border-radius: 8px; color: var(--danger); background: transparent; font-weight: 700; cursor: pointer; }
+
+.form-error { padding: 10px 12px; border-radius: 8px; color: var(--danger); background: rgb(194 65 82 / 10%); }
+.form-success { padding: 10px 12px; border-radius: 8px; color: var(--success, #23875b); background: rgb(35 135 91 / 10%); }
