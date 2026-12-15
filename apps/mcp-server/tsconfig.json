@@ -1,8 +1,14 @@
 {
-  "extends": "./tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "../../",
     "outDir": "./dist/",
-    "rootDir": "./src"
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@rumbo/core": ["../../packages/core/src/index.ts"],
+      "@rumbo/db": ["../../packages/db/index.ts"]
+    }
   },
   "include": ["src/**/*"]
 }
