@@ -92,7 +92,7 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
   }
 
   return (
-    <main className="lesson-page">
+    <main className="mx-auto w-full max-w-[900px] px-[clamp(20px,5vw,72px)] py-10 max-md:px-5 max-md:py-8">
       <Link className="font-bold tracking-[-0.02em] text-primary" href="/modules">
         {messages.brand.name}
       </Link>
@@ -104,18 +104,18 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
         onSelect={handleSelectStage}
       />
       {isBusy ? (
-        <section className="lesson-content">
+        <section className="grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,40px)]">
           <Skeleton label={copy.loading} height={220} />
         </section>
       ) : sessionQuery.isError || allStagesFailed ? (
-        <section className="lesson-content">
+        <section className="grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,40px)]">
           <ErrorState
             message={sessionQuery.error instanceof Error && sessionQuery.error.message !== "REQUEST_FAILED" ? sessionQuery.error.message : copy.error}
             action={<Button onClick={() => void sessionQuery.refetch()}>{copy.regenerate}</Button>}
           />
         </section>
       ) : (
-        <section className="lesson-content">
+        <section className="grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,40px)]">
           {!content && <p className="muted">{copy.empty}</p>}
           {stage === "notes" && content && <NotesView content={content as import("@rumbo/core").NotesContent} />}
           {stage === "reading" && content && (

@@ -4,8 +4,8 @@ import type { NotesContent, ReadingContent } from "@rumbo/core";
 export function NotesView({ content }: { content: NotesContent }) {
   return (
     <>
-      <h1>{content.title}</h1>
-      <p className="lesson-summary">{content.summary}</p>
+      <h1 className="m-0 text-[clamp(1.8rem,4vw,2.6rem)]">{content.title}</h1>
+      <p className="border-l-4 border-primary bg-surface-muted p-4 text-text-muted">{content.summary}</p>
       <ul>
         {content.keyPoints.map((point) => (
           <li key={point}>{point}</li>
@@ -13,8 +13,8 @@ export function NotesView({ content }: { content: NotesContent }) {
       </ul>
       {content.sections.map((section) => (
         <article key={section.heading}>
-          <h2>{section.heading}</h2>
-          <p className="lesson-markdown">{section.markdown}</p>
+          <h2 className="mt-2 mb-0">{section.heading}</h2>
+          <p className="whitespace-pre-wrap leading-[1.7]">{section.markdown}</p>
         </article>
       ))}
     </>
@@ -33,10 +33,10 @@ export function ReadingView({
 }) {
   return (
     <>
-      <p className="lesson-markdown">{content.markdown}</p>
+      <p className="whitespace-pre-wrap leading-[1.7]">{content.markdown}</p>
       {content.glossary.length > 0 && (
         <>
-          <h2>{glossaryTitle}</h2>
+          <h2 className="mt-2 mb-0">{glossaryTitle}</h2>
           <ul>
             {content.glossary.map((item) => (
               <li key={item.term}>
@@ -48,7 +48,7 @@ export function ReadingView({
       )}
       {content.furtherTopics.length > 0 && (
         <>
-          <h2>{furtherTopicsTitle}</h2>
+          <h2 className="mt-2 mb-0">{furtherTopicsTitle}</h2>
           <ul>
             {content.furtherTopics.map((topic) => (
               <li key={topic}>{topic}</li>

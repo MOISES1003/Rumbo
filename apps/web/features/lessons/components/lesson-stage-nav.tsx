@@ -18,14 +18,16 @@ export function LessonStageNav({
   onSelect: (stage: LessonStage) => void;
 }) {
   return (
-    <nav className="lesson-groups" aria-label="Etapas de estudio">
+    <nav className="my-7 mb-5 flex gap-5 rounded-card border border-border bg-surface p-4 max-md:flex-col" aria-label="Etapas de estudio">
       {groups.map((group) => (
-        <div key={group.label}>
+        <div key={group.label} className="grid gap-2">
           <strong>{group.label}</strong>
-          <div>
+          <div className="flex flex-wrap gap-1.5">
             {group.stages.map((stage) => (
               <button
-                className={stage === activeStage ? "lesson-tab active" : "lesson-tab"}
+                className={`cursor-pointer rounded-control border-0 bg-transparent px-2.5 py-2 text-text-muted hover:bg-surface-muted hover:font-bold hover:text-primary-strong ${
+                  stage === activeStage ? "bg-surface-muted font-bold text-primary-strong" : ""
+                }`}
                 key={stage}
                 onClick={() => onSelect(stage)}
                 type="button"
