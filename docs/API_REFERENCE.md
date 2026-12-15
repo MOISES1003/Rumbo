@@ -165,3 +165,34 @@ Gestiona la generación perezosa de temarios mediante IA y su confirmación.
 - **Archivo:** `apps/web/app/api/account/delete/route.ts`
 - **Función:** `export async function DELETE(request: Request)`
 - **Descripción:** Elimina por completo la cuenta y datos del usuario.
+
+---
+
+## 10. Servidor MCP (`apps/mcp-server`, stdio)
+
+- **Transporte:** stdio local (`pnpm mcp:dev`); sin auth de red en v1.
+- **Contexto de usuario (obligatorio):** variable `RUMBO_MCP_USER_ID` con el id de un usuario registrado. Sin ella, toda tool/resource/prompt responde error legible. **Nunca** se infiere el usuario desde la BD.
+- **Escrituras gateadas:** las tools marcadas `(Escritura)` exigen además `RUMBO_MCP_ALLOW_WRITES=1`; por defecto el servidor es de solo lectura.
+- **Implementación:** adaptador delgado sobre los mismos servicios de `@rumbo/core` que usa la web (sin acceso directo a Prisma). Assets: `src/tools/`, `src/resources/`, `src/prompts/`, cableado en `src/container.ts`.
+
+### Tools de lectura
+| Tool | Scope |
+|---|---|
+| `list_modules` | Módulos activos del usuario con conteos |
+| `get_module` | Detalle del módulo + árbol de temas |
+| `get_topic_tree` | Árbol módulo → temas → subtemas con estados |
+| `get_lesson` | Etapa guardada de una lección (nunca genera) |
+| `get_progress_summary` | Conteo de módulos, intentos recientes y conceptos débiles |
+| `export_topic_notes` | Apuntes + lectura del tema en Markdown |
+
+### Tools de escritura (gateadas)
+| Tool | Scope |
+|---|---|
+| `create_study_module` | Crea un módulo (valida límites y enums de core) |
+| `add_topic_from_outline` | Crea tema + subtemas vía draft→confirm de core (modo full: 3–12 items) |
+| `record_quiz_result` | Registra un intento ya calificado (valida rangos y propiedad) |
+
+### Resources y prompts
+- `rumbo://profile` (JSON), `rumbo://modules/{id}/syllabus` y `rumbo://modules/{id}/notes` (Markdown).
+- Prompts: `study_session` (con perfil + módulo) y `weekly_review` (con perfil + intentos recientes).
+- Ninguna salida incluye API keys.
