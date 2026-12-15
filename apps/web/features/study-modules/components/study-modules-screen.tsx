@@ -127,7 +127,7 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
       )}
 
       {errorText && (
-        <p className="form-error" role="alert">
+        <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">
           {errorText}
         </p>
       )}

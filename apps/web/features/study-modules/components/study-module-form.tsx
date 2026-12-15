@@ -52,7 +52,7 @@ export function StudyModuleForm({
   return (
     <form className="mb-7 grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2 className="m-0">{isEditing ? labels.edit : labels.create}</h2>
-      <div className="profile-grid">
+      <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
         <TextField id="module-title" label={labels.titleField} maxLength={120} error={errors.title?.message} {...register("title")} />
         <Select id="module-icon" label={labels.iconField} {...register("icon")}>
           {iconOptions.map((option) => (

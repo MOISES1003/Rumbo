@@ -116,7 +116,7 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
         </section>
       ) : (
         <section className="grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,40px)]">
-          {!content && <p className="muted">{copy.empty}</p>}
+          {!content && <p className="text-text-muted">{copy.empty}</p>}
           {stage === "notes" && content && <NotesView content={content as import("@rumbo/core").NotesContent} />}
           {stage === "reading" && content && (
             <ReadingView content={content as import("@rumbo/core").ReadingContent} glossaryTitle={copy.glossaryTitle} furtherTopicsTitle={copy.furtherTopicsTitle} />
@@ -136,12 +136,12 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
             </>
           )}
           {submitEvaluation.isError && (
-            <p className="form-error" role="alert">
+            <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">
               {copy.error}
             </p>
           )}
           {result && (
-            <div className={result.attempt.passed ? "form-success" : "form-error"}>
+            <div className={result.attempt.passed ? "m-0 rounded-control bg-success/10 px-3 py-2.5 text-success" : "m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger"}>
               <strong>
                 {result.attempt.passed ? copy.approved : copy.failed} {result.attempt.score}%
               </strong>

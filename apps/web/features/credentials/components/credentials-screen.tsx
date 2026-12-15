@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, Skeleton } from "@rumbo/ui";
+import { Badge, Button, Skeleton, TextField } from "@rumbo/ui";
 import messages from "../../../messages/es.json";
 import type { PublicCredential } from "../api/credentials-api";
 import { useAddCredential, useCredentials, useDeleteCredential } from "../hooks/use-credentials";
@@ -54,16 +54,8 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
         <h1 className="mt-3 mb-2 text-[clamp(1.75rem,4vw,2.25rem)]">{copy.title}</h1>
         <p className="text-text-muted">{copy.description}</p>
         <div className="my-4 rounded-control bg-surface-muted px-4 py-3 text-sm text-text-muted">{copy.disclaimer}</div>
-        <form className="stack-form" onSubmit={handleAdd}>
-          <label>
-            {copy.key}
-            <input value={key} onChange={(event) => setKey(event.target.value)} type="password" required autoComplete="off" />
-          </label>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+        <form className="mt-7 grid gap-4" onSubmit={handleAdd}>
+          <TextField id="credential-key" label={copy.key} type="password" required autoComplete="off" value={key} error={error || undefined} onChange={(event) => setKey(event.target.value)} />
           <Button type="submit" disabled={addCredentialMutation.isPending}>
             {addCredentialMutation.isPending ? copy.adding : copy.add}
           </Button>
@@ -76,7 +68,7 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
               {copy.openConsole} ↗
             </a>
           </div>
-          <ol style={{ margin: "0", paddingLeft: "20px", fontSize: "0.875rem", lineHeight: "1.5" }} className="muted">
+          <ol style={{ margin: "0", paddingLeft: "20px", fontSize: "0.875rem", lineHeight: "1.5" }} className="text-text-muted">
             {guide.steps.map((step, idx) => (
               <li key={idx}>{step}</li>
             ))}
@@ -87,7 +79,7 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
           {isLoading ? (
             <Skeleton label={copy.adding} height={72} />
           ) : credentials.length === 0 ? (
-            <p className="muted">{copy.empty}</p>
+            <p className="text-text-muted">{copy.empty}</p>
           ) : (
             credentials.map((item) => (
               <article className="flex items-center justify-between gap-4 rounded-card border border-border bg-surface-muted p-4 max-md:flex-col max-md:items-start" key={item.id}>
@@ -99,16 +91,16 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge>{copy[item.status]}</Badge>
-                  <button className="secondary-button" onClick={() => handleRemove(item.id)} type="button">
+                  <Button variant="secondary" onClick={() => handleRemove(item.id)}>
                     {copy.remove}
-                  </button>
+                  </Button>
                 </div>
               </article>
             ))
           )}
         </div>
         <div style={{ marginTop: "24px", borderTop: "1px solid var(--border)", paddingTop: "16px" }}>
-          <a className="secondary-button" style={{ display: "inline-block", padding: "10px 16px", borderRadius: "8px", border: "1px solid var(--border)", textAlign: "center" }} href="/api/account/export">
+          <a className="inline-flex min-h-[42px] items-center justify-center rounded-control border border-border bg-surface px-4 text-center font-bold text-text" href="/api/account/export">
             {copy.exportData}
           </a>
         </div>

@@ -46,12 +46,12 @@ export function LoginScreen() {
           {messages.brand.name}
         </Link>
         <h1 id="login-title" className="mt-3 mb-2 text-[clamp(1.75rem,4vw,2.25rem)]">{copy.title}</h1>
-        <p className="muted">{copy.description}</p>
+        <p className="text-text-muted">{copy.description}</p>
         <form className="mt-7 grid gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <TextField id="email" label={copy.email} type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
           <TextField id="password" label={copy.password} type="password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
           {error ? (
-            <p className="form-error" role="alert">
+            <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">
               {error}
             </p>
           ) : null}

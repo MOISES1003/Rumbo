@@ -35,14 +35,14 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
         <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
             <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{module.title}</h1>
-            {module.description && <p className="muted">{module.description}</p>}
+            {module.description && <p className="text-text-muted">{module.description}</p>}
             {module.objective && (
-              <p className="muted">
+              <p className="text-text-muted">
                 <strong>{copy.objectiveField}:</strong> {module.objective}
               </p>
             )}
           </div>
-          <Link className="button" href={`/modules/${module.id}/topics/new`}>
+          <Link className="inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href={`/modules/${module.id}/topics/new`}>
             {messages.topics.title}
           </Link>
         </div>
@@ -81,7 +81,7 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
                       <div key={child.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", background: "var(--surface-muted)", borderRadius: "10px", gap: "16px" }}>
                         <div style={{ display: "grid", gap: "4px" }}>
                           <strong>{child.title}</strong>
-                          <span className="muted" style={{ fontSize: "0.85rem" }}>
+                          <span className="text-text-muted" style={{ fontSize: "0.85rem" }}>
                             {child.latestAttempt
                               ? copy.score.replace("{score}", String(Math.round(child.latestAttempt.score))).replace("{kind}", child.latestAttempt.kind)
                               : copy.noEvaluations}
@@ -89,7 +89,7 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
                         </div>
                         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
                           <Badge>{copy.statuses[child.status as keyof typeof copy.statuses] ?? child.status}</Badge>
-                          <Link className="button secondary" href={`/topics/${child.id}`}>
+                          <Link className="inline-flex min-h-[46px] items-center justify-center rounded-control bg-surface-muted px-4 font-bold text-text hover:bg-border" href={`/topics/${child.id}`}>
                             {copy.studyTopic}
                           </Link>
                         </div>

@@ -1,5 +1,5 @@
-/* Rumbo design tokens + base component styles (spec M12, PROJECT_SPEC §8).
-   Moved verbatim from apps/web/app/globals.css; page-specific styles stay in the web app. */
+/* Rumbo design tokens (spec M12, PROJECT_SPEC §8): the single source of visual values.
+   Component styling lives in Tailwind utilities in the components themselves. */
 :root {
   /* RGB triples feed Tailwind <alpha-value> colors (bg-primary/10 etc.);
      hex vars below stay for the legacy page CSS that still consumes them. */
@@ -72,34 +72,9 @@
   }
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-a { color: inherit; text-decoration: none; }
-button, input { font: inherit; }
-
-.stack-form { display: grid; gap: 16px; margin-top: 28px; }
-.stack-form label { display: grid; gap: 7px; font-size: 0.875rem; font-weight: 600; }
-.stack-form input, .stack-form select { min-height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface); }
-.stack-form button, .secondary-button { min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; color: white; background: var(--primary); font-weight: 700; cursor: pointer; }
-.secondary-button { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
-.status-pill { color: var(--primary-strong); font-size: 0.85rem; font-weight: 700; }
-.muted { color: var(--text-muted); line-height: 1.55; }
-
-.field { display: grid; gap: 7px; }
-.field label { font-size: 0.875rem; font-weight: 600; }
-.field input { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface); }
-.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgb(91 91 214 / 30%); outline-offset: 2px; }
-.field select { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface); }
-.field textarea { width: 100%; min-height: 88px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--surface); resize: vertical; }
-
-.button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 8px; color: white; background: var(--primary); font-weight: 700; cursor: pointer; }
-.button:hover { background: var(--primary-strong); }
-.button:disabled { cursor: wait; opacity: 0.65; }
-.button.secondary { color: var(--text); background: var(--surface-muted); }
-.button.secondary:hover { background: var(--border); }
-.danger-button { min-height: 42px; padding: 0 14px; border: 1px solid rgb(194 65 82 / 25%); border-radius: 8px; color: var(--danger); background: transparent; font-weight: 700; cursor: pointer; }
-
-.form-error { padding: 10px 12px; border-radius: 8px; color: var(--danger); background: rgb(194 65 82 / 10%); }
-.form-success { padding: 10px 12px; border-radius: 8px; color: var(--success); background: rgb(35 135 91 / 10%); }
+/* Base reset comes from Tailwind preflight (apps/web globals.css);
+   components are styled with utilities over these tokens. */
+body { min-width: 320px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgb(91 91 214 / 30%); outline-offset: 2px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

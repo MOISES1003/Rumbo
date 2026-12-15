@@ -40,7 +40,7 @@ export function DeleteAccountButton({ label, confirmation, errorMessage }: Delet
       >
         {label}
       </button>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {error ? <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">{error}</p> : null}
     </div>
   );
 }

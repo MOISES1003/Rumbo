@@ -88,7 +88,7 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
       </Link>
       <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
       <h1 className="text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{draft ? copy.reviewTitle : copy.title}</h1>
-      <p className="muted">{draft ? copy.reviewDescription : copy.description}</p>
+      <p className="text-text-muted">{draft ? copy.reviewDescription : copy.description}</p>
       {!draft ? (
         <form className="mb-7 grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]" onSubmit={handleCreateDraft}>
           <div className="grid grid-cols-3 gap-3 max-md:grid-cols-1">
@@ -130,7 +130,7 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
             </>
           )}
           {error && (
-            <p className="form-error" role="alert">
+            <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">
               {error}
             </p>
           )}
@@ -187,7 +187,7 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
             </Button>
           </div>
           {error && (
-            <p className="form-error" role="alert">
+            <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">
               {error}
             </p>
           )}
