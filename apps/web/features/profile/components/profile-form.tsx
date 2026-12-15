@@ -70,21 +70,21 @@ export function ProfileForm({
   );
 
   return (
-    <main className="profile-page">
-      <div className="profile-header">
+    <main className="mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,72px)] py-10 max-md:px-5 max-md:py-8">
+      <div className="mb-7">
         <Link className="font-bold tracking-[-0.02em] text-primary" href="/dashboard">
           {messages.brand.name}
         </Link>
-        <p className="muted">{copy.eyebrow}</p>
-        <h1>{copy.title}</h1>
-        <p className="muted">{copy.description}</p>
+        <p className="text-text-muted">{copy.eyebrow}</p>
+        <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.title}</h1>
+        <p className="text-text-muted">{copy.description}</p>
       </div>
-      <div className="profile-layout">
-        <section className="profile-card" aria-label={copy.title}>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="grid items-start gap-6 [grid-template-columns:minmax(0,1.4fr)_minmax(260px,0.6fr)] max-md:grid-cols-1">
+        <section className="rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]" aria-label={copy.title}>
+          <form className="grid gap-[18px]" onSubmit={handleSubmit(onSubmit)} noValidate>
             <Textarea id="goal" label={copy.goal} maxLength={1500} error={errors.goal?.message} {...register("goal")} />
             <Textarea id="work-context" label={copy.workContext} maxLength={1500} error={errors.workContext?.message} {...register("workContext")} />
-            <div className="profile-grid">
+            <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
               <Select id="level" label={copy.level} {...register("level")}>
                 <option value="beginner">{copy.levels.beginner}</option>
                 <option value="intermediate">{copy.levels.intermediate}</option>
@@ -95,7 +95,7 @@ export function ProfileForm({
                 <option value="en">{copy.english}</option>
               </Select>
             </div>
-            <div className="profile-grid">
+            <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
               <Select id="detail-level" label={copy.detailLevel} {...register("detailLevel")}>
                 <option value="concise">{copy.concise}</option>
                 <option value="detailed">{copy.detailed}</option>
@@ -106,7 +106,7 @@ export function ProfileForm({
                 <option value="professional">{copy.professional}</option>
               </Select>
             </div>
-            <label className="checkbox-field">
+            <label className="flex min-h-11 items-center gap-2">
               <input type="checkbox" {...register("examples")} /> {copy.examples}
             </label>
             <Select id="practice-count" label={copy.practiceCount} {...register("practiceCount", { setValueAs: (value: string) => Number(value) })}>
@@ -114,18 +114,14 @@ export function ProfileForm({
               <option value="10">10</option>
               <option value="20">20</option>
             </Select>
-            <div className="field">
-              <label htmlFor="custom-rules">{copy.customRules}</label>
-              <textarea id="custom-rules" {...register("customRules")} />
-              <span className="muted">{copy.customRulesHelp}</span>
-            </div>
+            <Textarea id="custom-rules" label={copy.customRules} help={copy.customRulesHelp} {...register("customRules")} />
             {errorText ? (
-              <p className="form-error" role="alert">
+              <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">
                 {errorText}
               </p>
             ) : null}
             {feedbackText ? (
-              <p className="form-success" role="status">
+              <p className="m-0 rounded-control bg-success/10 px-3 py-2.5 text-success" role="status">
                 {feedbackText}
               </p>
             ) : null}
@@ -134,9 +130,9 @@ export function ProfileForm({
             </Button>
           </form>
         </section>
-        <aside className="preview-card" aria-labelledby="preview-title">
+        <aside className="sticky top-6 rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)] max-md:static" aria-labelledby="preview-title">
           <h2 id="preview-title">{copy.previewTitle}</h2>
-          <p className="muted">{preview}</p>
+          <p className="text-text-muted">{preview}</p>
         </aside>
       </div>
     </main>

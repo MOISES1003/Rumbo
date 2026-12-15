@@ -48,24 +48,24 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
   const fallbackOptions = ["", ...selectable.map((model) => model.modelId), ...new Set(keepFallback)];
 
   return (
-    <Card className="settings-section">
-      <div className="settings-section-header">
+    <Card className="mb-7">
+      <div className="mb-3 flex items-start justify-between gap-4 max-md:flex-col">
         <div>
-          <h2>{copy.title}</h2>
-          <p className="muted">{copy.description}</p>
+          <h2 className="m-0 mb-1.5">{copy.title}</h2>
+          <p className="text-text-muted">{copy.description}</p>
         </div>
         <form action={syncAiModelsAction}>
           <Button variant="secondary" type="submit">{copy.sync}</Button>
         </form>
       </div>
 
-      <p className="muted" style={{ fontSize: "0.85rem" }}>
+      <p className="text-text-muted" style={{ fontSize: "0.85rem" }}>
         {lastSyncedAt ? copy.lastSync.replace("{date}", new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(lastSyncedAt)) : copy.neverSynced}
         {!hasAdminKey && ` ${copy.syncNeedsKey}`}
       </p>
 
       {feedback && (
-        <p className={feedback.kind === "error" || feedback.kind === "invalid" ? "form-error" : "muted"} role="status">
+        <p className={feedback.kind === "error" || feedback.kind === "invalid" ? "m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" : "text-text-muted"} role="status">
           {feedbackText(feedback)}
         </p>
       )}
@@ -76,7 +76,7 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
             <option key={modelId} value={modelId}>{modelId}{knownIds.has(modelId) ? "" : ` ${copy.unavailableSuffix}`}</option>
           ))}
         </Select>
-        <div className="profile-grid">
+        <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
           <Select id="fallback1" label={copy.fallback1} name="fallback1" defaultValue={preferences.fallbacks[0] ?? ""}>
             {fallbackOptions.map((modelId) => <option key={modelId || "none"} value={modelId}>{modelId || copy.none}</option>)}
           </Select>
@@ -84,7 +84,7 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
             {fallbackOptions.map((modelId) => <option key={modelId || "none"} value={modelId}>{modelId || copy.none}</option>)}
           </Select>
         </div>
-        {missing.length > 0 && <p className="form-error" role="alert">{copy.missingWarning}</p>}
+        {missing.length > 0 && <p className="m-0 rounded-control bg-danger/10 px-3 py-2.5 text-danger" role="alert">{copy.missingWarning}</p>}
         <div className="flex gap-3">
           <Button type="submit">{copy.save}</Button>
         </div>
@@ -92,19 +92,19 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
 
       <details style={{ marginTop: "16px" }}>
         <summary>{copy.catalogTitle.replace("{count}", String(catalog.length))}</summary>
-        <ul className="model-catalog">
+        <ul className="m-0 mt-3 grid list-none gap-2 p-0">
           {catalog.map((model) => (
-            <li key={model.modelId}>
+            <li key={model.modelId} className="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-border px-3 py-2.5">
               <strong>{model.modelId}</strong>
-              <Badge className={`model-status-${model.status}`}>{statusLabels[model.status]}</Badge>
-              <span className="muted">{sourceLabels[model.source]}</span>
-              {model.lastErrorCode && <span className="muted">{copy.lastError.replace("{code}", model.lastErrorCode)}</span>}
+              <Badge className={model.status === "available" ? undefined : "text-danger"}>{statusLabels[model.status]}</Badge>
+              <span className="text-text-muted">{sourceLabels[model.source]}</span>
+              {model.lastErrorCode && <span className="text-text-muted">{copy.lastError.replace("{code}", model.lastErrorCode)}</span>}
             </li>
           ))}
         </ul>
       </details>
 
-      <p className="muted" style={{ fontSize: "0.85rem", marginTop: "12px" }}>
+      <p className="text-text-muted" style={{ fontSize: "0.85rem", marginTop: "12px" }}>
         {copy.keyHint} <Link className="font-bold text-primary-strong" href="/credentials">{copy.keyLink}</Link>
       </p>
     </Card>

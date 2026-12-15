@@ -58,7 +58,7 @@ export function ProfileScreen({ initialProfile }: { initialProfile?: LearnerProf
   if (isLoading && !profile) {
     return (
       <main className="grid min-h-screen place-items-center p-6">
-        <p className="muted">{messages.auth.common.loading}</p>
+        <p className="text-text-muted">{messages.auth.common.loading}</p>
       </main>
     );
   }

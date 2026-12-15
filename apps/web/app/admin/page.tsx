@@ -19,26 +19,26 @@ export default async function AdminOverviewPage() {
         <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
             <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.title}</h1>
-            <p className="muted">Panel de control y configuración global de la plataforma Rumbo.</p>
+            <p className="text-text-muted">Panel de control y configuración global de la plataforma Rumbo.</p>
           </div>
-          <Link className="button secondary" href="/dashboard">Volver al estudio</Link>
+          <Link className="inline-flex min-h-[46px] items-center justify-center rounded-control bg-surface-muted px-4 font-bold text-text hover:bg-border" href="/dashboard">Volver al estudio</Link>
         </div>
       </header>
 
       <section className="mt-7 grid gap-[18px] [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
         <Card className="grid gap-3 p-[22px]" style={{ borderTopWidth: 5, borderTopColor: "#7565d8" }}>
           <h2>{copy.settings}</h2>
-          <p className="muted">Modifica los límites globales, nota mínima de aprobación y parámetros de IA.</p>
+          <p className="text-text-muted">Modifica los límites globales, nota mínima de aprobación y parámetros de IA.</p>
           <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href="/admin/settings">Gestionar ajustes</Link>
         </Card>
         <Card className="grid gap-3 p-[22px]" style={{ borderTopWidth: 5, borderTopColor: "#3d82d7" }}>
           <h2>{copy.users}</h2>
-          <p className="muted">Supervisa cuentas de usuarios y gestiona su estado activo o suspendido.</p>
+          <p className="text-text-muted">Supervisa cuentas de usuarios y gestiona su estado activo o suspendido.</p>
           <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href="/admin/users">Ver usuarios</Link>
         </Card>
         <Card className="grid gap-3 p-[22px]" style={{ borderTopWidth: 5, borderTopColor: "#3d9b73" }}>
           <h2>{copy.auditLogs}</h2>
-          <p className="muted">Consulta el historial de acciones y cambios realizados por administradores.</p>
+          <p className="text-text-muted">Consulta el historial de acciones y cambios realizados por administradores.</p>
           <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href="/admin/audit-logs">Ver auditoría</Link>
         </Card>
       </section>

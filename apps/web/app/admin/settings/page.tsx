@@ -66,31 +66,31 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
             <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.settings}</h1>
-            <p className="muted">Establece los parámetros globales que rigen toda la plataforma.</p>
+            <p className="text-text-muted">Establece los parámetros globales que rigen toda la plataforma.</p>
           </div>
-          <Link className="button secondary" href="/admin">← Volver al panel</Link>
+          <Link className="inline-flex min-h-[46px] items-center justify-center rounded-control bg-surface-muted px-4 font-bold text-text hover:bg-border" href="/admin">← Volver al panel</Link>
         </div>
       </header>
 
       <AiModelsSection catalog={catalog} preferences={preferences} lastSyncedAt={lastSyncedAt} hasAdminKey={adminHasKey} feedback={parseFeedback(searchParams)} />
 
       <form action={updateSettingsAction} className="mb-7 grid max-w-[800px] gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]">
-        <div className="profile-grid">
+        <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
           <TextField id="passScore" label="Nota mínima para aprobar (%) [50 - 100]" name="passScore" type="number" min="50" max="100" defaultValue={settings.passScore} required />
           <TextField id="examQuestionCount" label="Preguntas por examen [5 - 20]" name="examQuestionCount" type="number" min="5" max="20" defaultValue={settings.examQuestionCount} required />
         </div>
 
-        <div className="profile-grid">
+        <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
           <TextField id="retriesPerStage" label="Regeneraciones por etapa [0 - 10]" name="retriesPerStage" type="number" min="0" max="10" defaultValue={settings.retriesPerStage} required />
           <TextField id="generationsPerHour" label="Generaciones por hora [5 - 200]" name="generationsPerHour" type="number" min="5" max="200" defaultValue={settings.generationsPerHour} required />
         </div>
 
-        <div className="profile-grid">
+        <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
           <TextField id="activeModulesLimit" label="Módulos activos por usuario [1 - 100]" name="activeModulesLimit" type="number" min="1" max="100" defaultValue={settings.activeModulesLimit} required />
           <TextField id="aiKeysLimit" label="Keys de Gemini por usuario [1 - 5]" name="aiKeysLimit" type="number" min="1" max="5" defaultValue={settings.aiKeysLimit} required />
         </div>
 
-        <div className="profile-grid">
+        <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
           <TextField id="maxFileSizeMb" label="Tamaño máximo de archivo (MB) [1 - 10]" name="maxFileSizeMb" type="number" min="1" max="10" defaultValue={settings.maxFileSizeMb} required />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
             <TextField id="minSubtopics" label="Subtemas mín. [1 - 30]" name="minSubtopics" type="number" min="1" max="30" defaultValue={settings.minSubtopics} required />
@@ -98,7 +98,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
           </div>
         </div>
 
-        <div className="field checkbox-field">
+        <div className="flex min-h-11 items-center gap-2">
           <input id="maintenanceMode" name="maintenanceMode" type="checkbox" defaultChecked={settings.maintenanceMode} />
           <label htmlFor="maintenanceMode" style={{ display: "inline" }}>Modo mantenimiento (bloquea nuevas generaciones)</label>
         </div>
