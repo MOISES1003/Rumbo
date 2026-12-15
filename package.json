@@ -2,6 +2,10 @@
   "name": "rumbo",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @rumbo/web dev"
+    "dev": "pnpm --filter @rumbo/web dev",
+    "build": "pnpm --filter @rumbo/web build",
+    "typecheck": "pnpm --filter @rumbo/core --filter @rumbo/ai --filter @rumbo/db --filter @rumbo/ui --filter @rumbo/web --filter @rumbo/mcp-server run typecheck",
+    "lint": "pnpm --filter @rumbo/core --filter @rumbo/ai --filter @rumbo/ui --filter @rumbo/web --filter @rumbo/mcp-server run lint",
+    "test": "pnpm --filter @rumbo/core --filter @rumbo/ai --filter @rumbo/web run test"
   }
 }
