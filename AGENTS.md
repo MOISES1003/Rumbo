@@ -65,8 +65,8 @@ docs/             Decisiones (ADR) y notas
 TypeScript estricto · Next.js (App Router) · React · Tailwind CSS · shadcn/ui · Motion (Framer Motion) · Prisma ORM + `@prisma/adapter-neon` · Neon Postgres · Better Auth (email/password + Google OAuth opcional) · Vercel AI SDK (`ai`) · Zod · TanStack Query · react-hook-form · react-markdown + remark-gfm + rehype-katex + shiki · next-intl · Vitest · Playwright · pnpm · Biome (lint + format).
 
 > **Realidad instalada (2026-12-14, ver ADR-002):** Prisma **5.15** (no 7), Next **14**,
-> Tailwind instalado pero aún sin config (estilos en `globals.css`), `packages/ui` vacío
-> y Vercel AI SDK retirado por ADR-001. Subir versiones es un plan separado con su ADR;
+> Tailwind instalado pero aún sin config (tokens y estilos base en `packages/ui`, aplicados
+> vía CSS), Vercel AI SDK retirado por ADR-001. Subir versiones es un plan separado con su ADR;
 > no des asumidas las versiones de esta lista sin verificar el `package.json` afectado.
 
 Prisma es el único ORM del proyecto. No añadir Drizzle ni adaptadores o migraciones de Drizzle; todo acceso a datos y toda migración se gestionan con Prisma.
