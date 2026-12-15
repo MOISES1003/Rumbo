@@ -27,9 +27,13 @@ interface NavItem {
   current?: boolean;
 }
 
+const toggleButtonClasses =
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border border-border bg-surface-muted text-text-muted";
+
 /**
  * Authenticated app shell (spec M12 §5): collapsible sidebar on desktop and an
  * accessible drawer on mobile (overlay, Escape, focus trap, close on navigate).
+ * Styled with Tailwind utilities over the @rumbo/ui design tokens.
  */
 export function AppShell({
   active,
@@ -95,13 +99,15 @@ export function AppShell({
       return (
         <Link
           key={item.href}
-          className={item.current ? "nav-item active" : "nav-item"}
+          className={`flex items-center gap-2.5 rounded-control px-3 py-[11px] text-text-muted hover:bg-surface-muted hover:text-primary-strong ${
+            item.current ? "bg-surface-muted font-bold text-primary-strong" : ""
+          } ${collapsed ? "justify-center px-2" : ""}`}
           href={item.href}
           aria-current={item.current ? "page" : undefined}
           title={item.label}
         >
           <Icon size={20} aria-hidden="true" />
-          <span className="nav-label">{item.label}</span>
+          <span className={collapsed ? "hidden" : undefined}>{item.label}</span>
         </Link>
       );
     });
@@ -109,7 +115,7 @@ export function AppShell({
 
   function renderFooter() {
     return (
-      <div className="sidebar-footer">
+      <div className="mt-auto grid gap-3">
         {renderNavItems(footerNav)}
         <LogoutButton label={messages.dashboard.logout} />
         <DeleteAccountButton
@@ -122,14 +128,14 @@ export function AppShell({
   }
 
   return (
-    <div className="app-shell" data-collapsed={collapsed || undefined}>
-      <aside className="sidebar" aria-label="Navegación principal">
-        <div className="sidebar-header">
+    <div className={`grid min-h-screen max-md:block ${collapsed ? "md:grid-cols-[72px_1fr]" : "md:grid-cols-[264px_1fr]"}`}>
+      <aside aria-label="Navegación principal" className={`flex flex-col gap-6 border-r border-border bg-surface py-6 max-md:hidden ${collapsed ? "px-2" : "px-4"}`}>
+        <div className={`flex items-center gap-2 ${collapsed ? "justify-center" : "justify-between"}`}>
           <span className="brand">
-            <span className="nav-label">{messages.brand.name}</span>
+            <span className={collapsed ? "hidden" : undefined}>{messages.brand.name}</span>
           </span>
           <button
-            className="sidebar-toggle"
+            className={toggleButtonClasses}
             type="button"
             onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? messages.nav.expand : messages.nav.collapse}
@@ -139,12 +145,12 @@ export function AppShell({
             {collapsed ? <ChevronsRight size={20} aria-hidden="true" /> : <ChevronsLeft size={20} aria-hidden="true" />}
           </button>
         </div>
-        <nav>{renderNavItems(mainNav)}</nav>
+        <nav className="grid gap-1.5">{renderNavItems(mainNav)}</nav>
         {renderFooter()}
       </aside>
 
-      <div className="mobile-menu">
-        <button type="button" onClick={() => setMobileOpen(true)} aria-label={messages.nav.menu} aria-expanded={mobileOpen}>
+      <div className="flex items-center gap-3 border-b border-border bg-surface px-5 py-4 md:hidden">
+        <button type="button" className={toggleButtonClasses} onClick={() => setMobileOpen(true)} aria-label={messages.nav.menu} aria-expanded={mobileOpen}>
           <Menu size={22} aria-hidden="true" />
         </button>
         <span className="brand">{messages.brand.name}</span>
@@ -152,21 +158,26 @@ export function AppShell({
 
       {mobileOpen && (
         <>
-          <button className="drawer-overlay" type="button" aria-label={messages.nav.close} onClick={() => setMobileOpen(false)} />
-          <aside ref={drawerRef} className="mobile-drawer" aria-label="Navegación principal" onKeyDown={handleDrawerKeyDown}>
-            <div className="sidebar-header">
+          <button className="fixed inset-0 z-50 border-0 bg-slate-900/45" type="button" aria-label={messages.nav.close} onClick={() => setMobileOpen(false)} />
+          <aside
+            ref={drawerRef}
+            className="animate-in fixed inset-y-0 left-0 z-[60] flex w-[min(280px,85vw)] flex-col gap-6 border-r border-border bg-surface p-5 shadow-overlay duration-[250ms] slide-in-from-left"
+            aria-label="Navegación principal"
+            onKeyDown={handleDrawerKeyDown}
+          >
+            <div className="flex items-center justify-between gap-2">
               <span className="brand">{messages.brand.name}</span>
-              <button ref={closeButtonRef} className="sidebar-toggle" type="button" onClick={() => setMobileOpen(false)} aria-label={messages.nav.close}>
+              <button ref={closeButtonRef} className={toggleButtonClasses} type="button" onClick={() => setMobileOpen(false)} aria-label={messages.nav.close}>
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
-            <nav>{renderNavItems(mainNav)}</nav>
+            <nav className="grid gap-1.5">{renderNavItems(mainNav)}</nav>
             {renderFooter()}
           </aside>
         </>
       )}
 
-      <main className="main-content">{children}</main>
+      <main className="mx-auto w-full max-w-[1100px] px-[clamp(24px,5vw,72px)] py-10 max-md:px-5 max-md:py-8">{children}</main>
     </div>
   );
 }

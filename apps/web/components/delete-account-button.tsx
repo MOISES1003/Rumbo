@@ -32,7 +32,14 @@ export function DeleteAccountButton({ label, confirmation, errorMessage }: Delet
 
   return (
     <div>
-      <button className="nav-item" disabled={isPending} type="button" onClick={handleDelete}>{label}</button>
+      <button
+        className="flex w-full items-center gap-2.5 rounded-control bg-transparent px-3 py-[11px] text-left text-text-muted hover:bg-surface-muted hover:text-primary-strong disabled:cursor-wait disabled:opacity-65"
+        disabled={isPending}
+        type="button"
+        onClick={handleDelete}
+      >
+        {label}
+      </button>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
     </div>
   );
