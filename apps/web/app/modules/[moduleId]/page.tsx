@@ -31,7 +31,7 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
   return (
     <AppShell active="modules" showAdminLink={session.user.role === "admin"}>
       <div className="modules-header">
-        <p className="eyebrow">{module.title}</p>
+        <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{module.title}</p>
         <div className="modules-title-row">
           <div>
             <h1>{module.title}</h1>

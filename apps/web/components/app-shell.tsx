@@ -131,7 +131,7 @@ export function AppShell({
     <div className={`grid min-h-screen max-md:block ${collapsed ? "md:grid-cols-[72px_1fr]" : "md:grid-cols-[264px_1fr]"}`}>
       <aside aria-label="Navegación principal" className={`flex flex-col gap-6 border-r border-border bg-surface py-6 max-md:hidden ${collapsed ? "px-2" : "px-4"}`}>
         <div className={`flex items-center gap-2 ${collapsed ? "justify-center" : "justify-between"}`}>
-          <span className="brand">
+          <span className="font-bold tracking-[-0.02em] text-primary">
             <span className={collapsed ? "hidden" : undefined}>{messages.brand.name}</span>
           </span>
           <button
@@ -153,7 +153,7 @@ export function AppShell({
         <button type="button" className={toggleButtonClasses} onClick={() => setMobileOpen(true)} aria-label={messages.nav.menu} aria-expanded={mobileOpen}>
           <Menu size={22} aria-hidden="true" />
         </button>
-        <span className="brand">{messages.brand.name}</span>
+        <span className="font-bold tracking-[-0.02em] text-primary">{messages.brand.name}</span>
       </div>
 
       {mobileOpen && (
@@ -166,7 +166,7 @@ export function AppShell({
             onKeyDown={handleDrawerKeyDown}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="brand">{messages.brand.name}</span>
+              <span className="font-bold tracking-[-0.02em] text-primary">{messages.brand.name}</span>
               <button ref={closeButtonRef} className={toggleButtonClasses} type="button" onClick={() => setMobileOpen(false)} aria-label={messages.nav.close}>
                 <X size={20} aria-hidden="true" />
               </button>

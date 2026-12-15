@@ -19,7 +19,7 @@ export default async function SettingsPage() {
   return (
     <AppShell active="settings">
       <div className="modules-header">
-        <p className="eyebrow">{messages.brand.name}</p>
+        <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{messages.brand.name}</p>
         <h1>{copy.title}</h1>
         <p className="muted">{copy.description}</p>
       </div>

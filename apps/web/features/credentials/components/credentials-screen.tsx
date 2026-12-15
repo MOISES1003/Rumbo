@@ -45,17 +45,15 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
   const guide = copy.guides.google;
 
   return (
-    <main className="auth-shell">
-      <section className="auth-card wide-card">
-        <a className="text-link" href="/dashboard">
+    <main className="grid min-h-screen place-items-center p-6">
+      <section className="w-full max-w-[720px] rounded-panel border border-border bg-surface p-9 shadow-[0_18px_50px_rgb(27,30,43,0.08)] max-md:p-[28px_22px]">
+        <a className="font-bold text-primary-strong" href="/dashboard">
           ← {copy.back}
         </a>
-        <p className="eyebrow">{copy.eyebrow}</p>
-        <h1>{copy.title}</h1>
-        <p className="muted">{copy.description}</p>
-        <div style={{ padding: "12px 16px", background: "var(--surface-muted)", borderRadius: "8px", margin: "16px 0", fontSize: "0.875rem" }} className="muted">
-          {copy.disclaimer}
-        </div>
+        <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
+        <h1 className="mt-3 mb-2 text-[clamp(1.75rem,4vw,2.25rem)]">{copy.title}</h1>
+        <p className="text-text-muted">{copy.description}</p>
+        <div className="my-4 rounded-control bg-surface-muted px-4 py-3 text-sm text-text-muted">{copy.disclaimer}</div>
         <form className="stack-form" onSubmit={handleAdd}>
           <label>
             {copy.key}
@@ -85,21 +83,21 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
           </ol>
         </div>
 
-        <div className="credential-list" aria-live="polite">
+        <div className="mt-7 grid gap-3" aria-live="polite">
           {isLoading ? (
             <Skeleton label={copy.adding} height={72} />
           ) : credentials.length === 0 ? (
             <p className="muted">{copy.empty}</p>
           ) : (
             credentials.map((item) => (
-              <article className="credential-item" key={item.id}>
+              <article className="flex items-center justify-between gap-4 rounded-card border border-border bg-surface-muted p-4 max-md:flex-col max-md:items-start" key={item.id}>
                 <div>
                   <strong>{copy.providers.google}</strong>
-                  <p className="muted">
+                  <p className="m-0 mt-1.5 text-text-muted">
                     {copy.last4} •••• {item.last4}
                   </p>
                 </div>
-                <div>
+                <div className="flex items-center gap-3">
                   <Badge>{copy[item.status]}</Badge>
                   <button className="secondary-button" onClick={() => handleRemove(item.id)} type="button">
                     {copy.remove}

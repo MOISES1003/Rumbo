@@ -83,10 +83,10 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
 
   return (
     <main className="topic-wizard">
-      <Link className="brand" href="/modules">
+      <Link className="font-bold tracking-[-0.02em] text-primary" href="/modules">
         {messages.brand.name}
       </Link>
-      <p className="eyebrow">{copy.eyebrow}</p>
+      <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
       <h1>{draft ? copy.reviewTitle : copy.title}</h1>
       <p className="muted">{draft ? copy.reviewDescription : copy.description}</p>
       {!draft ? (

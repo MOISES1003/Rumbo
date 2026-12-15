@@ -35,14 +35,14 @@ export function RegisterScreen() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="register-title">
-        <Link className="brand" href="/">
+    <main className="grid min-h-screen place-items-center p-6">
+      <section className="w-full max-w-[440px] rounded-panel border border-border bg-surface p-9 shadow-[0_18px_50px_rgb(27,30,43,0.08)] max-md:p-[28px_22px]" aria-labelledby="register-title">
+        <Link className="font-bold tracking-[-0.02em] text-primary" href="/">
           {messages.brand.name}
         </Link>
-        <h1 id="register-title">{copy.title}</h1>
+        <h1 id="register-title" className="mt-3 mb-2 text-[clamp(1.75rem,4vw,2.25rem)]">{copy.title}</h1>
         <p className="muted">{copy.description}</p>
-        <form className="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className="mt-7 grid gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <TextField id="name" label={copy.name} autoComplete="name" error={errors.name?.message} {...register("name")} />
           <TextField id="email" label={copy.email} type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
           <TextField id="password" label={copy.password} type="password" autoComplete="new-password" error={errors.password?.message} {...register("password")} />
@@ -55,7 +55,7 @@ export function RegisterScreen() {
             {isSubmitting ? messages.auth.common.loading : copy.submit}
           </Button>
         </form>
-        <p className="auth-footer">
+        <p className="mt-6 text-center text-[0.9rem] text-text-muted [&>a]:font-bold [&>a]:text-primary-strong">
           {copy.loginPrompt} <Link href="/login">{copy.loginLink}</Link>
         </p>
       </section>

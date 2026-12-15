@@ -91,7 +91,7 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
   return (
     <>
       <div className="modules-header">
-        <p className="eyebrow">{copy.eyebrow}</p>
+        <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
         <div className="modules-title-row">
           <div>
             <h1>{copy.title}</h1>

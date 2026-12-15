@@ -29,7 +29,7 @@ export default async function DashboardPage() {
 
         {continueTopic && (
           <section className="empty-card" style={{ marginBottom: "32px", borderColor: "var(--primary)" }}>
-            <p className="eyebrow" style={{ margin: "0 0 8px" }}>{dashboardCopy.continue}</p>
+            <p className="mb-2 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{dashboardCopy.continue}</p>
             <h2 style={{ margin: "0 0 8px", fontSize: "1.5rem" }}>{continueTopic.title}</h2>
             {continueTopic.module && <p className="muted" style={{ margin: "0 0 16px" }}>{continueTopic.module.title}</p>}
             <Link className="button dashboard-action" href={`/topics/${continueTopic.id}`} style={{ marginTop: 0 }}>

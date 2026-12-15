@@ -105,7 +105,7 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
       </details>
 
       <p className="muted" style={{ fontSize: "0.85rem", marginTop: "12px" }}>
-        {copy.keyHint} <Link className="text-link" href="/credentials">{copy.keyLink}</Link>
+        {copy.keyHint} <Link className="font-bold text-primary-strong" href="/credentials">{copy.keyLink}</Link>
       </p>
     </Card>
   );

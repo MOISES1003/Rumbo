@@ -72,7 +72,7 @@ export function ProfileForm({
   return (
     <main className="profile-page">
       <div className="profile-header">
-        <Link className="brand" href="/dashboard">
+        <Link className="font-bold tracking-[-0.02em] text-primary" href="/dashboard">
           {messages.brand.name}
         </Link>
         <p className="muted">{copy.eyebrow}</p>

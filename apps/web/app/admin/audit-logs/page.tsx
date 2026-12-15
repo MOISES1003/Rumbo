@@ -16,8 +16,8 @@ export default async function AdminAuditLogsPage() {
   return (
     <main className="modules-page">
       <header className="modules-header">
-        <Link className="brand" href="/dashboard">{messages.brand.name}</Link>
-        <p className="eyebrow">{copy.eyebrow}</p>
+        <Link className="font-bold tracking-[-0.02em] text-primary" href="/dashboard">{messages.brand.name}</Link>
+        <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
         <div className="modules-title-row">
           <div>
             <h1>{copy.auditLogs}</h1>

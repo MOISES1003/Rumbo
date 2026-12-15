@@ -40,14 +40,14 @@ export function LoginScreen() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="login-title">
-        <Link className="brand" href="/">
+    <main className="grid min-h-screen place-items-center p-6">
+      <section className="w-full max-w-[440px] rounded-panel border border-border bg-surface p-9 shadow-[0_18px_50px_rgb(27,30,43,0.08)] max-md:p-[28px_22px]" aria-labelledby="login-title">
+        <Link className="font-bold tracking-[-0.02em] text-primary" href="/">
           {messages.brand.name}
         </Link>
-        <h1 id="login-title">{copy.title}</h1>
+        <h1 id="login-title" className="mt-3 mb-2 text-[clamp(1.75rem,4vw,2.25rem)]">{copy.title}</h1>
         <p className="muted">{copy.description}</p>
-        <form className="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className="mt-7 grid gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <TextField id="email" label={copy.email} type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
           <TextField id="password" label={copy.password} type="password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
           {error ? (
@@ -58,12 +58,12 @@ export function LoginScreen() {
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? messages.auth.common.loading : copy.submit}
           </Button>
-          <div className="divider">o</div>
+          <div className="flex items-center gap-3 text-sm text-text-muted before:h-px before:flex-1 before:bg-border before:content-[''] after:h-px after:flex-1 after:bg-border after:content-['']">o</div>
           <Button variant="secondary" onClick={handleGoogle}>
             {copy.google}
           </Button>
         </form>
-        <p className="auth-footer">
+        <p className="mt-6 text-center text-[0.9rem] text-text-muted [&>a]:font-bold [&>a]:text-primary-strong">
           {copy.registerPrompt} <Link href="/register">{copy.registerLink}</Link>
         </p>
       </section>
