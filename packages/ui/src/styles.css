@@ -1,19 +1,34 @@
 /* Rumbo design tokens + base component styles (spec M12, PROJECT_SPEC §8).
    Moved verbatim from apps/web/app/globals.css; page-specific styles stay in the web app. */
 :root {
-  --background: #f7f8fc;
-  --surface: #ffffff;
-  --surface-muted: #eef0f7;
-  --border: #dde1ec;
-  --text: #1b1e2b;
-  --text-muted: #626a7d;
-  --primary: #5b5bd6;
-  --primary-strong: #4545b8;
-  --accent: #e7a93b;
-  --success: #23875b;
-  --danger: #c24152;
-  --warning: #a86c16;
-  --info: #26739b;
+  /* RGB triples feed Tailwind <alpha-value> colors (bg-primary/10 etc.);
+     hex vars below stay for the legacy page CSS that still consumes them. */
+  --background-rgb: 247 248 252;
+  --surface-rgb: 255 255 255;
+  --surface-muted-rgb: 238 240 247;
+  --border-rgb: 221 225 236;
+  --text-rgb: 27 30 43;
+  --text-muted-rgb: 98 106 125;
+  --primary-rgb: 91 91 214;
+  --primary-strong-rgb: 69 69 184;
+  --accent-rgb: 231 169 59;
+  --success-rgb: 35 135 91;
+  --danger-rgb: 194 65 82;
+  --warning-rgb: 168 108 22;
+  --info-rgb: 38 115 155;
+  --background: rgb(var(--background-rgb));
+  --surface: rgb(var(--surface-rgb));
+  --surface-muted: rgb(var(--surface-muted-rgb));
+  --border: rgb(var(--border-rgb));
+  --text: rgb(var(--text-rgb));
+  --text-muted: rgb(var(--text-muted-rgb));
+  --primary: rgb(var(--primary-rgb));
+  --primary-strong: rgb(var(--primary-strong-rgb));
+  --accent: rgb(var(--accent-rgb));
+  --success: rgb(var(--success-rgb));
+  --danger: rgb(var(--danger-rgb));
+  --warning: rgb(var(--warning-rgb));
+  --info: rgb(var(--info-rgb));
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-panel: 16px;
@@ -28,19 +43,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #11131A;
-    --surface: #191C25;
-    --surface-muted: #222632;
-    --border: #303746;
-    --text: #F4F5F8;
-    --text-muted: #AEB5C5;
-    --primary: #8585F2;
-    --primary-strong: #A3A3FF;
-    --accent: #F2BF5A;
-    --success: #58C995;
-    --danger: #F17888;
-    --warning: #F1C26B;
-    --info: #6EC4ED;
+    --background-rgb: 17 19 26;
+    --surface-rgb: 25 28 37;
+    --surface-muted-rgb: 34 38 50;
+    --border-rgb: 48 55 70;
+    --text-rgb: 244 245 248;
+    --text-muted-rgb: 174 179 197;
+    --primary-rgb: 133 133 242;
+    --primary-strong-rgb: 163 163 255;
+    --accent-rgb: 242 191 90;
+    --success-rgb: 88 201 149;
+    --danger-rgb: 241 120 136;
+    --warning-rgb: 241 196 107;
+    --info-rgb: 110 236 237;
+    --background: rgb(var(--background-rgb));
+    --surface: rgb(var(--surface-rgb));
+    --surface-muted: rgb(var(--surface-muted-rgb));
+    --border: rgb(var(--border-rgb));
+    --text: rgb(var(--text-rgb));
+    --text-muted: rgb(var(--text-muted-rgb));
+    --primary: rgb(var(--primary-rgb));
+    --primary-strong: rgb(var(--primary-strong-rgb));
+    --accent: rgb(var(--accent-rgb));
+    --success: rgb(var(--success-rgb));
+    --danger: rgb(var(--danger-rgb));
+    --warning: rgb(var(--warning-rgb));
+    --info: rgb(var(--info-rgb));
   }
 }
 
@@ -74,15 +102,4 @@ button, input { font: inherit; }
 .form-error { padding: 10px 12px; border-radius: 8px; color: var(--danger); background: rgb(194 65 82 / 10%); }
 .form-success { padding: 10px 12px; border-radius: 8px; color: var(--success); background: rgb(35 135 91 / 10%); }
 
-.ui-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow-subtle); }
-.ui-card-title { margin: 0 0 12px; }
-.ui-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--primary-strong); font-size: 0.85rem; font-weight: 700; }
-.ui-progress { display: grid; gap: 8px; }
-.progress-track { width: 100%; height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
-.progress-bar { height: 100%; background: var(--primary); transition: width 200ms ease-out; }
-.ui-progress-text { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
-.skeleton { background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-card); animation: skeleton-pulse 1.6s ease-in-out infinite; }
-@keyframes skeleton-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-.ui-state { display: grid; gap: 12px; justify-items: center; text-align: center; padding: clamp(24px, 5vw, 48px); }
-.ui-state h2 { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

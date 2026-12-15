@@ -11,11 +11,11 @@ export interface ProgressProps {
 export function Progress({ value, label, text }: ProgressProps) {
   const clamped = Math.min(100, Math.max(0, Math.round(value)));
   return (
-    <div className="ui-progress">
-      <div className="progress-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={clamped}>
-        <div className="progress-bar" style={{ width: `${clamped}%` }} />
+    <div className="grid gap-2">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-border" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={clamped}>
+        <div className="h-full bg-primary transition-[width] duration-200 ease-out" style={{ width: `${clamped}%` }} />
       </div>
-      {text ? <p className="ui-progress-text">{text}</p> : null}
+      {text ? <p className="m-0 text-sm text-text-muted">{text}</p> : null}
     </div>
   );
 }
