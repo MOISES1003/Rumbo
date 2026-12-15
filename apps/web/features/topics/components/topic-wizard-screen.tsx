@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@rumbo/ui";
+import { Button, Select, Textarea } from "@rumbo/ui";
 import type { TopicDraftRecord, TopicMode } from "@rumbo/core/client";
 import messages from "../../../messages/es.json";
 import { useConfirmTopicDraft, useCreateTopicDraft } from "../hooks/use-topic-drafts";
@@ -99,20 +99,14 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
               </button>
             ))}
           </div>
-          <div className="field">
-            <label htmlFor="topic-level">{copy.level}</label>
-            <select id="topic-level" value={level} onChange={(event) => setLevel(event.target.value as TopicLevel)}>
-              <option value="beginner">{copy.levels.beginner}</option>
-              <option value="intermediate">{copy.levels.intermediate}</option>
-              <option value="advanced">{copy.levels.advanced}</option>
-            </select>
-          </div>
+          <Select id="topic-level" label={copy.level} value={level} onChange={(event) => setLevel(event.target.value as TopicLevel)}>
+            <option value="beginner">{copy.levels.beginner}</option>
+            <option value="intermediate">{copy.levels.intermediate}</option>
+            <option value="advanced">{copy.levels.advanced}</option>
+          </Select>
           {mode === "syllabus" && (
             <>
-              <div className="field">
-                <label htmlFor="source-text">{copy.sourceText}</label>
-                <textarea id="source-text" maxLength={60000} value={sourceText} onChange={(event) => setSourceText(event.target.value)} />
-              </div>
+              <Textarea id="source-text" label={copy.sourceText} maxLength={60000} value={sourceText} onChange={(event) => setSourceText(event.target.value)} />
               <div className="field">
                 <label htmlFor="source-file">{copy.sourceFile}</label>
                 <input id="source-file" accept=".pdf,.docx,.txt,.md" type="file" onChange={(event) => setFile(event.target.files?.[0])} />

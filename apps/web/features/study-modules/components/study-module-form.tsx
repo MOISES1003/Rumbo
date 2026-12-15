@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { moduleInputSchema, type StudyModuleInput } from "@rumbo/core/client";
 import { useForm } from "react-hook-form";
-import { Button, TextField } from "@rumbo/ui";
+import { Button, Select, Textarea, TextField } from "@rumbo/ui";
 
 export interface StudyModuleFormLabels {
   title: string;
@@ -54,35 +54,23 @@ export function StudyModuleForm({
       <h2>{isEditing ? labels.edit : labels.create}</h2>
       <div className="profile-grid">
         <TextField id="module-title" label={labels.titleField} maxLength={120} error={errors.title?.message} {...register("title")} />
-        <div className="field">
-          <label htmlFor="module-icon">{labels.iconField}</label>
-          <select id="module-icon" {...register("icon")}>
-            {iconOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div className="field">
-        <label htmlFor="module-description">{labels.descriptionField}</label>
-        <textarea id="module-description" maxLength={500} {...register("description")} />
-      </div>
-      <div className="field">
-        <label htmlFor="module-objective">{labels.objectiveField}</label>
-        <textarea id="module-objective" maxLength={500} {...register("objective")} />
-      </div>
-      <div className="field">
-        <label htmlFor="module-color">{labels.colorField}</label>
-        <select id="module-color" {...register("color")}>
-          {colorOptions.map((option) => (
+        <Select id="module-icon" label={labels.iconField} {...register("icon")}>
+          {iconOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
+      <Textarea id="module-description" label={labels.descriptionField} maxLength={500} {...register("description")} />
+      <Textarea id="module-objective" label={labels.objectiveField} maxLength={500} {...register("objective")} />
+      <Select id="module-color" label={labels.colorField} {...register("color")}>
+        {colorOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
       <div className="form-actions">
         <Button type="submit" disabled={isSaving}>
           {isSaving ? labels.loading : isEditing ? labels.edit : labels.create}

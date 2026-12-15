@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "@rumbo/ui";
+import { Button, Select, Textarea } from "@rumbo/ui";
 import { z } from "zod";
 import messages from "../../../messages/es.json";
 
@@ -82,69 +82,38 @@ export function ProfileForm({
       <div className="profile-layout">
         <section className="profile-card" aria-label={copy.title}>
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            <div className="field">
-              <label htmlFor="goal">{copy.goal}</label>
-              <textarea id="goal" maxLength={1500} {...register("goal")} />
-              {errors.goal && (
-                <p className="form-error" role="alert">
-                  {errors.goal.message}
-                </p>
-              )}
-            </div>
-            <div className="field">
-              <label htmlFor="work-context">{copy.workContext}</label>
-              <textarea id="work-context" maxLength={1500} {...register("workContext")} />
-              {errors.workContext && (
-                <p className="form-error" role="alert">
-                  {errors.workContext.message}
-                </p>
-              )}
+            <Textarea id="goal" label={copy.goal} maxLength={1500} error={errors.goal?.message} {...register("goal")} />
+            <Textarea id="work-context" label={copy.workContext} maxLength={1500} error={errors.workContext?.message} {...register("workContext")} />
+            <div className="profile-grid">
+              <Select id="level" label={copy.level} {...register("level")}>
+                <option value="beginner">{copy.levels.beginner}</option>
+                <option value="intermediate">{copy.levels.intermediate}</option>
+                <option value="advanced">{copy.levels.advanced}</option>
+              </Select>
+              <Select id="language" label={copy.language} {...register("language")}>
+                <option value="es">{copy.spanish}</option>
+                <option value="en">{copy.english}</option>
+              </Select>
             </div>
             <div className="profile-grid">
-              <div className="field">
-                <label htmlFor="level">{copy.level}</label>
-                <select id="level" {...register("level")}>
-                  <option value="beginner">{copy.levels.beginner}</option>
-                  <option value="intermediate">{copy.levels.intermediate}</option>
-                  <option value="advanced">{copy.levels.advanced}</option>
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="language">{copy.language}</label>
-                <select id="language" {...register("language")}>
-                  <option value="es">{copy.spanish}</option>
-                  <option value="en">{copy.english}</option>
-                </select>
-              </div>
-            </div>
-            <div className="profile-grid">
-              <div className="field">
-                <label htmlFor="detail-level">{copy.detailLevel}</label>
-                <select id="detail-level" {...register("detailLevel")}>
-                  <option value="concise">{copy.concise}</option>
-                  <option value="detailed">{copy.detailed}</option>
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="tone">{copy.tone}</label>
-                <select id="tone" {...register("tone")}>
-                  <option value="neutral">{copy.neutral}</option>
-                  <option value="friendly">{copy.friendly}</option>
-                  <option value="professional">{copy.professional}</option>
-                </select>
-              </div>
+              <Select id="detail-level" label={copy.detailLevel} {...register("detailLevel")}>
+                <option value="concise">{copy.concise}</option>
+                <option value="detailed">{copy.detailed}</option>
+              </Select>
+              <Select id="tone" label={copy.tone} {...register("tone")}>
+                <option value="neutral">{copy.neutral}</option>
+                <option value="friendly">{copy.friendly}</option>
+                <option value="professional">{copy.professional}</option>
+              </Select>
             </div>
             <label className="checkbox-field">
               <input type="checkbox" {...register("examples")} /> {copy.examples}
             </label>
-            <div className="field">
-              <label htmlFor="practice-count">{copy.practiceCount}</label>
-              <select id="practice-count" {...register("practiceCount", { setValueAs: (value: string) => Number(value) })}>
-                <option value="5">5</option>
-                <option value="10">10</option>
-                <option value="20">20</option>
-              </select>
-            </div>
+            <Select id="practice-count" label={copy.practiceCount} {...register("practiceCount", { setValueAs: (value: string) => Number(value) })}>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+            </Select>
             <div className="field">
               <label htmlFor="custom-rules">{copy.customRules}</label>
               <textarea id="custom-rules" {...register("customRules")} />

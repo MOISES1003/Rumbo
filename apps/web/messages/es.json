@@ -61,6 +61,12 @@
     "deleteError": "No pudimos eliminar la cuenta. Inténtalo de nuevo.",
     "admin": "Administración"
   },
+  "nav": {
+    "menu": "Abrir menú",
+    "close": "Cerrar menú",
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral"
+  },
   "settings": {
     "title": "Ajustes",
     "description": "Tu perfil, tus keys y tus datos en un solo lugar.",

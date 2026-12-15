@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Button } from "@rumbo/ui";
+import { Button, ErrorState, Skeleton } from "@rumbo/ui";
 import type { LessonStage } from "@rumbo/core";
 import messages from "../../../messages/es.json";
 import type { EvaluationSubmission } from "../api/lessons-api";
@@ -105,14 +105,14 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
       />
       {isBusy ? (
         <section className="lesson-content">
-          <p className="muted">{copy.loading}</p>
+          <Skeleton label={copy.loading} height={220} />
         </section>
       ) : sessionQuery.isError || allStagesFailed ? (
         <section className="lesson-content">
-          <p className="form-error" role="alert">
-            {sessionQuery.error instanceof Error && sessionQuery.error.message !== "REQUEST_FAILED" ? sessionQuery.error.message : copy.error}
-          </p>
-          <Button onClick={() => void sessionQuery.refetch()}>{copy.regenerate}</Button>
+          <ErrorState
+            message={sessionQuery.error instanceof Error && sessionQuery.error.message !== "REQUEST_FAILED" ? sessionQuery.error.message : copy.error}
+            action={<Button onClick={() => void sessionQuery.refetch()}>{copy.regenerate}</Button>}
+          />
         </section>
       ) : (
         <section className="lesson-content">

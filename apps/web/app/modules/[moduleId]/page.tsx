@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import messages from "../../../messages/es.json";
+import { Badge, Progress } from "@rumbo/ui";
 import { AppShell } from "../../../components/app-shell";
 import { container } from "../../../lib/container";
 import { getCurrentSession } from "../../../lib/session";
@@ -51,9 +52,10 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
         <h2 style={{ marginBottom: "8px", fontSize: "1.1rem" }}>
           {copy.progress.replace("{completed}", String(completedSubtopics)).replace("{total}", String(totalSubtopics))} ({progressPercent}%)
         </h2>
-        <div style={{ width: "100%", height: "10px", background: "var(--border)", borderRadius: "5px", overflow: "hidden", marginTop: "12px" }}>
-          <div style={{ width: `${progressPercent}%`, height: "100%", background: "var(--primary)", transition: "width 0.3s ease" }} />
-        </div>
+        <Progress
+          value={progressPercent}
+          label={copy.progress.replace("{completed}", String(completedSubtopics)).replace("{total}", String(totalSubtopics))}
+        />
       </section>
 
       <section>
@@ -71,9 +73,7 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
               <details key={root.id} className="empty-card" open style={{ padding: "16px 20px" }}>
                 <summary style={{ cursor: "pointer", fontWeight: "700", fontSize: "1.1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>{root.title}</span>
-                  <span className="status-pill" style={{ marginLeft: "12px" }}>
-                    {copy.statuses[root.status as keyof typeof copy.statuses] ?? root.status}
-                  </span>
+                  <Badge style={{ marginLeft: "12px" }}>{copy.statuses[root.status as keyof typeof copy.statuses] ?? root.status}</Badge>
                 </summary>
                 {root.children.length > 0 && (
                   <div style={{ display: "grid", gap: "10px", marginTop: "16px", paddingLeft: "12px", borderLeft: "2px solid var(--border)" }}>
@@ -88,7 +88,7 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
                           </span>
                         </div>
                         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-                          <span className="status-pill">{copy.statuses[child.status as keyof typeof copy.statuses] ?? child.status}</span>
+                          <Badge>{copy.statuses[child.status as keyof typeof copy.statuses] ?? child.status}</Badge>
                           <Link className="button secondary" href={`/topics/${child.id}`}>
                             {copy.studyTopic}
                           </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Badge, Skeleton } from "@rumbo/ui";
 import messages from "../../../messages/es.json";
 import type { PublicCredential } from "../api/credentials-api";
 import { useAddCredential, useCredentials, useDeleteCredential } from "../hooks/use-credentials";
@@ -86,7 +87,7 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
 
         <div className="credential-list" aria-live="polite">
           {isLoading ? (
-            <p className="muted">{copy.adding}</p>
+            <Skeleton label={copy.adding} height={72} />
           ) : credentials.length === 0 ? (
             <p className="muted">{copy.empty}</p>
           ) : (
@@ -99,7 +100,7 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
                   </p>
                 </div>
                 <div>
-                  <span className="status-pill">{copy[item.status]}</span>
+                  <Badge>{copy[item.status]}</Badge>
                   <button className="secondary-button" onClick={() => handleRemove(item.id)} type="button">
                     {copy.remove}
                   </button>

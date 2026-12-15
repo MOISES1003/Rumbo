@@ -21,9 +21,20 @@
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 264px 1fr; }
 .sidebar { display: flex; flex-direction: column; gap: 24px; padding: 24px 16px; background: var(--surface); border-right: 1px solid var(--border); }
 .sidebar nav { display: grid; gap: 6px; }
-.nav-item { padding: 11px 12px; border-radius: 8px; color: var(--text-muted); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 8px; color: var(--text-muted); }
 .nav-item.active, .nav-item:hover { color: var(--primary-strong); background: var(--surface-muted); }
 .sidebar-footer { margin-top: auto; display: grid; gap: 12px; }
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sidebar-toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+.app-shell[data-collapsed="true"] { grid-template-columns: 72px 1fr; }
+.app-shell[data-collapsed="true"] .sidebar { padding: 24px 8px; }
+.app-shell[data-collapsed="true"] .nav-label { display: none; }
+.app-shell[data-collapsed="true"] .sidebar-header { justify-content: center; }
+.app-shell[data-collapsed="true"] .nav-item { justify-content: center; }
+.drawer-overlay { position: fixed; inset: 0; z-index: 50; border: 0; background: rgb(27 30 43 / 45%); }
+.mobile-drawer { position: fixed; inset: 0 auto 0 0; z-index: 60; width: min(280px, 85vw); display: flex; flex-direction: column; gap: 24px; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--border); box-shadow: var(--shadow-overlay); animation: drawer-in 250ms ease-out; }
+.mobile-drawer nav { display: grid; gap: 6px; }
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
 .main-content { width: min(100%, 1100px); padding: 40px clamp(24px, 5vw, 72px); }
 .dashboard-header { margin-bottom: 32px; }
 .dashboard-header h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.04em; }
@@ -100,7 +111,8 @@
   .credential-item { align-items: flex-start; flex-direction: column; }
   .app-shell { display: block; }
   .sidebar { display: none; }
-  .mobile-menu { display: block; padding: 16px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .mobile-menu { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .mobile-menu button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); color: var(--text); cursor: pointer; }
   .main-content { padding: 32px 20px; }
   .profile-page { padding: 32px 20px; }
   .modules-page { padding: 32px 20px; }

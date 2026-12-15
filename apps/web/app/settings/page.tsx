@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Card } from "@rumbo/ui";
 import Link from "next/link";
 import messages from "../../messages/es.json";
 import { AppShell } from "../../components/app-shell";
@@ -23,7 +24,7 @@ export default async function SettingsPage() {
         <p className="muted">{copy.description}</p>
       </div>
 
-      <section className="settings-section">
+      <Card className="settings-section">
         <div className="settings-section-header">
           <div>
             <h2>{dashboardCopy.profile}</h2>
@@ -33,9 +34,9 @@ export default async function SettingsPage() {
             {dashboardCopy.profile}
           </Link>
         </div>
-      </section>
+      </Card>
 
-      <section className="settings-section">
+      <Card className="settings-section">
         <div className="settings-section-header">
           <div>
             <h2>{dashboardCopy.credentials}</h2>
@@ -46,9 +47,9 @@ export default async function SettingsPage() {
             {dashboardCopy.credentials}
           </Link>
         </div>
-      </section>
+      </Card>
 
-      <section className="settings-section">
+      <Card className="settings-section">
         <div className="settings-section-header">
           <div>
             <h2>{messages.credentials.exportData}</h2>
@@ -58,9 +59,9 @@ export default async function SettingsPage() {
             {messages.credentials.exportData}
           </a>
         </div>
-      </section>
+      </Card>
 
-      <section className="settings-section">
+      <Card className="settings-section">
         <div className="settings-section-header">
           <div>
             <h2>{dashboardCopy.deleteAccount}</h2>
@@ -68,7 +69,7 @@ export default async function SettingsPage() {
           </div>
           <DeleteAccountButton label={dashboardCopy.deleteAccount} confirmation={dashboardCopy.deleteConfirmation} errorMessage={dashboardCopy.deleteError} />
         </div>
-      </section>
+      </Card>
     </AppShell>
   );
 }

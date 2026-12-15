@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@rumbo/ui";
+import { Button, EmptyState, Skeleton } from "@rumbo/ui";
 import type { StudyModuleInput, StudyModuleRecord } from "@rumbo/core";
 import messages from "../../../messages/es.json";
 import {
@@ -133,12 +133,9 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
       )}
 
       {isLoading ? (
-        <p className="muted">{messages.auth.common.loading}</p>
+        <Skeleton label={messages.auth.common.loading} height={160} />
       ) : modules.length === 0 ? (
-        <section className="empty-card">
-          <h2>{copy.empty}</h2>
-          <Button onClick={openCreate}>{copy.new}</Button>
-        </section>
+        <EmptyState title={copy.empty} action={<Button onClick={openCreate}>{copy.new}</Button>} />
       ) : (
         <section className="module-grid" aria-label={copy.title}>
           {modules.map((module) => (
