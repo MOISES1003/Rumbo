@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@rumbo/ui";
 import type { TopicDraftRecord, TopicMode } from "@rumbo/core/client";
 import messages from "../../../messages/es.json";
 import { useConfirmTopicDraft, useCreateTopicDraft } from "../hooks/use-topic-drafts";
@@ -124,9 +125,9 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
               {error}
             </p>
           )}
-          <button className="button" disabled={loading} type="submit">
+          <Button type="submit" disabled={loading}>
             {loading ? messages.auth.common.loading : copy.propose}
-          </button>
+          </Button>
         </form>
       ) : (
         <section className="module-form">
@@ -153,12 +154,12 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
             ))}
           </div>
           <div className="form-actions">
-            <button className="button" disabled={loading || draft.proposal.items.length < 1} onClick={handleConfirm} type="button">
+            <Button disabled={loading || draft.proposal.items.length < 1} onClick={handleConfirm}>
               {loading ? messages.auth.common.loading : copy.confirm}
-            </button>
-            <button className="button secondary" onClick={addItem} type="button">
+            </Button>
+            <Button variant="secondary" onClick={addItem}>
               {copy.add}
-            </button>
+            </Button>
           </div>
           {error && (
             <p className="form-error" role="alert">

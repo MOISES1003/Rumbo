@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@rumbo/ui";
 import type { StudyModuleInput, StudyModuleRecord } from "@rumbo/core";
 import messages from "../../../messages/es.json";
 import {
@@ -96,9 +97,7 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
             <h1>{copy.title}</h1>
             <p className="muted">{copy.description}</p>
           </div>
-          <button className="button" onClick={openCreate} type="button">
-            {copy.new}
-          </button>
+          <Button onClick={openCreate}>{copy.new}</Button>
         </div>
       </div>
 
@@ -138,9 +137,7 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
       ) : modules.length === 0 ? (
         <section className="empty-card">
           <h2>{copy.empty}</h2>
-          <button className="button" onClick={openCreate} type="button">
-            {copy.new}
-          </button>
+          <Button onClick={openCreate}>{copy.new}</Button>
         </section>
       ) : (
         <section className="module-grid" aria-label={copy.title}>

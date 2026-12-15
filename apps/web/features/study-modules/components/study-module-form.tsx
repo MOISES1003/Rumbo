@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { moduleInputSchema, type StudyModuleInput } from "@rumbo/core/client";
 import { useForm } from "react-hook-form";
+import { Button, TextField } from "@rumbo/ui";
 
 export interface StudyModuleFormLabels {
   title: string;
@@ -52,11 +53,7 @@ export function StudyModuleForm({
     <form className="module-form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <h2>{isEditing ? labels.edit : labels.create}</h2>
       <div className="profile-grid">
-        <div className="field">
-          <label htmlFor="module-title">{labels.titleField}</label>
-          <input id="module-title" maxLength={120} {...register("title")} />
-          {errors.title && <p className="form-error" role="alert">{errors.title.message}</p>}
-        </div>
+        <TextField id="module-title" label={labels.titleField} maxLength={120} error={errors.title?.message} {...register("title")} />
         <div className="field">
           <label htmlFor="module-icon">{labels.iconField}</label>
           <select id="module-icon" {...register("icon")}>
@@ -87,12 +84,12 @@ export function StudyModuleForm({
         </select>
       </div>
       <div className="form-actions">
-        <button className="button" disabled={isSaving} type="submit">
+        <Button type="submit" disabled={isSaving}>
           {isSaving ? labels.loading : isEditing ? labels.edit : labels.create}
-        </button>
-        <button className="button secondary" onClick={onCancel} type="button">
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           {labels.cancel}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
+import { Button } from "@rumbo/ui";
 import { z } from "zod";
 import messages from "../../../messages/es.json";
 
@@ -159,9 +160,9 @@ export function ProfileForm({
                 {feedbackText}
               </p>
             ) : null}
-            <button className="button" disabled={isSaving} type="submit">
+            <Button type="submit" disabled={isSaving}>
               {isSaving ? messages.auth.common.loading : copy.save}
-            </button>
+            </Button>
           </form>
         </section>
         <aside className="preview-card" aria-labelledby="preview-title">

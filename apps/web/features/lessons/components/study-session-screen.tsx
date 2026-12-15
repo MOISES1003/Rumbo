@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Button } from "@rumbo/ui";
 import type { LessonStage } from "@rumbo/core";
 import messages from "../../../messages/es.json";
 import type { EvaluationSubmission } from "../api/lessons-api";
@@ -111,9 +112,7 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
           <p className="form-error" role="alert">
             {sessionQuery.error instanceof Error && sessionQuery.error.message !== "REQUEST_FAILED" ? sessionQuery.error.message : copy.error}
           </p>
-          <button className="button" onClick={() => void sessionQuery.refetch()} type="button">
-            {copy.regenerate}
-          </button>
+          <Button onClick={() => void sessionQuery.refetch()}>{copy.regenerate}</Button>
         </section>
       ) : (
         <section className="lesson-content">
@@ -130,9 +129,9 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
                 onAnswerChange={(questionId, response) => setAnswers((previous) => ({ ...previous, [questionId]: response }))}
               />
               {canSubmit && (
-                <button className="button" disabled={submitEvaluation.isPending} onClick={handleSubmitEvaluation} type="button">
+                <Button disabled={submitEvaluation.isPending} onClick={handleSubmitEvaluation}>
                   {copy.submit}
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -154,16 +153,15 @@ export function StudySessionScreen({ topicId }: { topicId: string }) {
                   : `${copy.failedConcepts}: ${result.attempt.failedConcepts.join(", ") || copy.reviewAgain}`}
               </p>
               {!result.attempt.passed && (
-                <button
-                  className="button secondary"
+                <Button
+                  variant="secondary"
                   onClick={() => {
                     setStage("notes");
                     regenerate.mutate({ stage: "notes", focus: result.attempt.failedConcepts });
                   }}
-                  type="button"
                 >
                   {copy.reinforcement}
-                </button>
+                </Button>
               )}
             </div>
           )}

@@ -61,6 +61,14 @@
     "deleteError": "No pudimos eliminar la cuenta. Inténtalo de nuevo.",
     "admin": "Administración"
   },
+  "settings": {
+    "title": "Ajustes",
+    "description": "Tu perfil, tus keys y tus datos en un solo lugar.",
+    "profileDescription": "Objetivo, nivel, estilo de explicación y reglas personales que la IA siempre respeta.",
+    "credentialsDescription": "Keys de Gemini cifradas por usuario; solo se muestran los últimos 4 caracteres.",
+    "exportDescription": "Descarga una copia completa de tu perfil, módulos, temas e intentos.",
+    "deleteDescription": "Elimina tu cuenta y todos tus datos de estudio. Esta acción no se puede deshacer."
+  },
   "admin": {
     "title": "Panel de Administración",
     "eyebrow": "Gestión global",

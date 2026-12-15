@@ -13,7 +13,7 @@ export function AppShell({
   showAdminLink = false,
   children,
 }: {
-  active: "dashboard" | "modules";
+  active: "dashboard" | "modules" | "settings";
   showAdminLink?: boolean;
   children: ReactNode;
 }) {
@@ -40,6 +40,9 @@ export function AppShell({
           </Link>
           <Link className="nav-item" href="/credentials">
             {messages.dashboard.credentials}
+          </Link>
+          <Link className="nav-item" href="/settings" aria-current={active === "settings" ? "page" : undefined}>
+            {messages.dashboard.settings}
           </Link>
           <LogoutButton label={messages.dashboard.logout} />
           <DeleteAccountButton

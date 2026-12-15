@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { Button } from "@rumbo/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import messages from "../../../messages/es.json";
@@ -38,9 +39,9 @@ export function OnboardingScreen() {
         <h1 id="onboarding-title">{copy.title}</h1>
         <p className="muted">{copy.description}</p>
         <div className="form">
-          <button className="button" disabled={exploreMutation.isPending} type="button" onClick={() => exploreMutation.mutate()}>
+          <Button disabled={exploreMutation.isPending} onClick={() => exploreMutation.mutate()}>
             {exploreMutation.isPending ? messages.auth.common.loading : copy.explore}
-          </button>
+          </Button>
           <Link className="button secondary" href="/profile">
             {copy.profile}
           </Link>
@@ -50,9 +51,9 @@ export function OnboardingScreen() {
               {copy.exploreError}
             </p>
           ) : null}
-          <button className="button secondary" type="button" onClick={signOut}>
+          <Button variant="secondary" onClick={signOut}>
             {copy.back}
-          </button>
+          </Button>
         </div>
       </section>
     </main>
