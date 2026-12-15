@@ -1,19 +1,19 @@
 {
   "name": "@rumbo/ai",
   "version": "0.1.0",
-  "description": "Adaptadores de proveedores LLM, prompts versionados, failover",
+  "description": "Adaptador de Gemini, prompts versionados, failover multi-key",
   "main": "src/index.ts",
   "type": "module",
   "scripts": {
     "build": "tsc --build",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check --write",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "^3.23.8",
-    "ai": "^3.3.29",
-    "@modelcontextprotocol/sdk": "^1.3.0"
+    "@rumbo/core": "workspace:*",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "biome": "*",
