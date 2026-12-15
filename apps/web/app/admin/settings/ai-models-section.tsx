@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge, Button, Card, Select } from "@rumbo/ui";
 import type { AiModelPreferences, AiModelRecord } from "@rumbo/core";
 import messages from "../../../messages/es.json";
 import { saveAiModelPreferencesAction, syncAiModelsAction } from "./ai-model-actions";
@@ -47,14 +48,14 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
   const fallbackOptions = ["", ...selectable.map((model) => model.modelId), ...new Set(keepFallback)];
 
   return (
-    <section className="settings-section">
+    <Card className="settings-section">
       <div className="settings-section-header">
         <div>
           <h2>{copy.title}</h2>
           <p className="muted">{copy.description}</p>
         </div>
         <form action={syncAiModelsAction}>
-          <button className="button secondary" type="submit">{copy.sync}</button>
+          <Button variant="secondary" type="submit">{copy.sync}</Button>
         </form>
       </div>
 
@@ -70,31 +71,22 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
       )}
 
       <form action={saveAiModelPreferencesAction} className="module-form" style={{ marginTop: "12px" }}>
-        <div className="field">
-          <label htmlFor="defaultModel">{copy.defaultModel}</label>
-          <select id="defaultModel" name="defaultModel" defaultValue={preferences.defaultModel} required>
-            {defaultOptions.map((modelId) => (
-              <option key={modelId} value={modelId}>{modelId}{knownIds.has(modelId) ? "" : ` ${copy.unavailableSuffix}`}</option>
-            ))}
-          </select>
-        </div>
+        <Select id="defaultModel" label={copy.defaultModel} name="defaultModel" defaultValue={preferences.defaultModel} required>
+          {defaultOptions.map((modelId) => (
+            <option key={modelId} value={modelId}>{modelId}{knownIds.has(modelId) ? "" : ` ${copy.unavailableSuffix}`}</option>
+          ))}
+        </Select>
         <div className="profile-grid">
-          <div className="field">
-            <label htmlFor="fallback1">{copy.fallback1}</label>
-            <select id="fallback1" name="fallback1" defaultValue={preferences.fallbacks[0] ?? ""}>
-              {fallbackOptions.map((modelId) => <option key={modelId || "none"} value={modelId}>{modelId || copy.none}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="fallback2">{copy.fallback2}</label>
-            <select id="fallback2" name="fallback2" defaultValue={preferences.fallbacks[1] ?? ""}>
-              {fallbackOptions.map((modelId) => <option key={modelId || "none"} value={modelId}>{modelId || copy.none}</option>)}
-            </select>
-          </div>
+          <Select id="fallback1" label={copy.fallback1} name="fallback1" defaultValue={preferences.fallbacks[0] ?? ""}>
+            {fallbackOptions.map((modelId) => <option key={modelId || "none"} value={modelId}>{modelId || copy.none}</option>)}
+          </Select>
+          <Select id="fallback2" label={copy.fallback2} name="fallback2" defaultValue={preferences.fallbacks[1] ?? ""}>
+            {fallbackOptions.map((modelId) => <option key={modelId || "none"} value={modelId}>{modelId || copy.none}</option>)}
+          </Select>
         </div>
         {missing.length > 0 && <p className="form-error" role="alert">{copy.missingWarning}</p>}
         <div className="form-actions">
-          <button className="button" type="submit">{copy.save}</button>
+          <Button type="submit">{copy.save}</Button>
         </div>
       </form>
 
@@ -104,7 +96,7 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
           {catalog.map((model) => (
             <li key={model.modelId}>
               <strong>{model.modelId}</strong>
-              <span className={`status-pill model-status-${model.status}`}>{statusLabels[model.status]}</span>
+              <Badge className={`model-status-${model.status}`}>{statusLabels[model.status]}</Badge>
               <span className="muted">{sourceLabels[model.source]}</span>
               {model.lastErrorCode && <span className="muted">{copy.lastError.replace("{code}", model.lastErrorCode)}</span>}
             </li>
@@ -115,6 +107,6 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
       <p className="muted" style={{ fontSize: "0.85rem", marginTop: "12px" }}>
         {copy.keyHint} <Link className="text-link" href="/credentials">{copy.keyLink}</Link>
       </p>
-    </section>
+    </Card>
   );
 }

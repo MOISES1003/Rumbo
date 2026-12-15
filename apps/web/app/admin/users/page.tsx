@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Button, Card } from "@rumbo/ui";
 import Link from "next/link";
 import messages from "../../../messages/es.json";
 import { getCurrentSession } from "../../../lib/session";
@@ -40,7 +41,7 @@ export default async function AdminUsersPage() {
         </div>
       </header>
 
-      <section className="empty-card" style={{ marginTop: "24px" }}>
+      <Card style={{ marginTop: "24px" }}>
         {users.length === 0 ? (
           <p className="muted">No hay usuarios registrados.</p>
         ) : (
@@ -55,16 +56,16 @@ export default async function AdminUsersPage() {
                   <form action={toggleUserStatusAction}>
                     <input type="hidden" name="userId" value={u.id} />
                     <input type="hidden" name="currentStatus" value={u.status} />
-                    <button className={u.status === "active" ? "danger-button" : "button"} type="submit">
+                    <Button variant={u.status === "active" ? "danger" : "primary"} type="submit">
                       {u.status === "active" ? copy.suspend : copy.activate}
-                    </button>
+                    </Button>
                   </form>
                 )}
               </div>
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

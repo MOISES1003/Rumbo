@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Card } from "@rumbo/ui";
 import Link from "next/link";
 import messages from "../../../messages/es.json";
 import { getCurrentSession } from "../../../lib/session";
@@ -26,7 +27,7 @@ export default async function AdminAuditLogsPage() {
         </div>
       </header>
 
-      <section className="empty-card" style={{ marginTop: "24px" }}>
+      <Card style={{ marginTop: "24px" }}>
         {logs.length === 0 ? (
           <p className="muted">No hay registros de auditoría todavía.</p>
         ) : (
@@ -46,7 +47,7 @@ export default async function AdminAuditLogsPage() {
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

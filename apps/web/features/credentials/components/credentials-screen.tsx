@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Skeleton } from "@rumbo/ui";
+import { Badge, Button, Skeleton } from "@rumbo/ui";
 import messages from "../../../messages/es.json";
 import type { PublicCredential } from "../api/credentials-api";
 import { useAddCredential, useCredentials, useDeleteCredential } from "../hooks/use-credentials";
@@ -66,9 +66,9 @@ export function CredentialsScreen({ initialCredentials }: { initialCredentials?:
               {error}
             </p>
           )}
-          <button disabled={addCredentialMutation.isPending} type="submit">
+          <Button type="submit" disabled={addCredentialMutation.isPending}>
             {addCredentialMutation.isPending ? copy.adding : copy.add}
-          </button>
+          </Button>
         </form>
 
         <div style={{ marginTop: "20px", padding: "16px", background: "var(--surface-muted)", borderRadius: "12px", border: "1px solid var(--border)" }}>
