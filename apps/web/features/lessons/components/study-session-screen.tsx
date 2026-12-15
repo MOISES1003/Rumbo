@@ -1,0 +1,174 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import type { LessonStage } from "@rumbo/core";
+import messages from "../../../messages/es.json";
+import type { EvaluationSubmission } from "../api/lessons-api";
+import { useRegenerateStage, useStudySession, useSubmitEvaluation } from "../hooks/use-study-session";
+import { LessonStageNav, type LessonStageGroup } from "./lesson-stage-nav";
+import { NotesView, ReadingView } from "./notes-view";
+import { QuestionsView, type LessonQuestionView } from "./questions-view";
+
+const ALL_STAGES: LessonStage[] = ["notes", "reading", "exercises", "review", "final_quiz"];
+
+function questionsForStage(stage: LessonStage, content: unknown): LessonQuestionView[] {
+  if (!content || typeof content !== "object") return [];
+  const record = content as { exercises?: LessonQuestionView[]; questions?: LessonQuestionView[] };
+  if (stage === "exercises") return record.exercises ?? [];
+  if (stage === "review" || stage === "final_quiz") return record.questions ?? [];
+  return [];
+}
+
+/**
+ * Container for the study session (spec M6/M7): one cached generate-all load,
+ * stage navigation from memory, per-stage regeneration and evaluation submit.
+ */
+export function StudySessionScreen({ topicId }: { topicId: string }) {
+  const copy = messages.lessons;
+  const sessionQuery = useStudySession(topicId);
+  const regenerate = useRegenerateStage(topicId);
+  const submitEvaluation = useSubmitEvaluation();
+
+  const [stage, setStage] = useState<LessonStage>("notes");
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<EvaluationSubmission | null>(null);
+
+  const lessonsByStage = useMemo(() => {
+    const loaded: Partial<Record<LessonStage, import("@rumbo/core").LessonStageRecord>> = {};
+    if (sessionQuery.data) {
+      for (const item of ALL_STAGES) {
+        const stageResult = sessionQuery.data[item];
+        if (stageResult?.ok) loaded[item] = stageResult.value;
+      }
+    }
+    return loaded;
+  }, [sessionQuery.data]);
+
+  const allStagesFailed = Boolean(sessionQuery.data) && ALL_STAGES.every((item) => !sessionQuery.data?.[item]?.ok);
+  const isBusy = sessionQuery.isLoading || regenerate.isPending;
+  const record = lessonsByStage[stage];
+  const content = record?.latestVersion?.content;
+  const questions = questionsForStage(stage, content);
+  const canSubmit = stage === "exercises" || stage === "final_quiz";
+  const submitKind = stage === "final_quiz" ? "quiz" : "practice";
+
+  const groups: LessonStageGroup[] = [
+    { label: copy.learn, stages: ["notes", "reading"] },
+    { label: copy.practice, stages: ["exercises", "review"] },
+    { label: copy.evaluate, stages: ["final_quiz"] },
+  ];
+
+  function handleSelectStage(nextStage: LessonStage) {
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[Sesión de estudio] cambio de etapa sin consulta al endpoint stage=${nextStage}`);
+    }
+    setStage(nextStage);
+    setResult(null);
+    setAnswers({});
+  }
+
+  function handleSubmitEvaluation() {
+    if (!canSubmit || questions.length === 0) return;
+    submitEvaluation.mutate(
+      {
+        topicId,
+        kind: submitKind,
+        questions: questions.map((question) => ({
+          id: question.id,
+          type: question.type,
+          statement: question.statement ?? question.text ?? "",
+          text: question.text,
+          options: question.options,
+          expectedAnswer: question.expectedAnswer,
+          explanation: question.explanation,
+          concept: question.concept,
+        })),
+        answers: questions.map((question) => ({ questionId: question.id, response: answers[question.id] ?? "" })),
+      },
+      { onSuccess: (submission) => setResult(submission) },
+    );
+  }
+
+  return (
+    <main className="lesson-page">
+      <Link className="brand" href="/modules">
+        {messages.brand.name}
+      </Link>
+      <p className="eyebrow">{copy.eyebrow}</p>
+      <LessonStageNav
+        groups={groups}
+        activeStage={stage}
+        stageLabels={{ notes: copy.notes, reading: copy.reading, exercises: copy.exercises, review: copy.review, final_quiz: copy.finalQuiz }}
+        onSelect={handleSelectStage}
+      />
+      {isBusy ? (
+        <section className="lesson-content">
+          <p className="muted">{copy.loading}</p>
+        </section>
+      ) : sessionQuery.isError || allStagesFailed ? (
+        <section className="lesson-content">
+          <p className="form-error" role="alert">
+            {sessionQuery.error instanceof Error && sessionQuery.error.message !== "REQUEST_FAILED" ? sessionQuery.error.message : copy.error}
+          </p>
+          <button className="button" onClick={() => void sessionQuery.refetch()} type="button">
+            {copy.regenerate}
+          </button>
+        </section>
+      ) : (
+        <section className="lesson-content">
+          {!content && <p className="muted">{copy.empty}</p>}
+          {stage === "notes" && content && <NotesView content={content as import("@rumbo/core").NotesContent} />}
+          {stage === "reading" && content && (
+            <ReadingView content={content as import("@rumbo/core").ReadingContent} glossaryTitle={copy.glossaryTitle} furtherTopicsTitle={copy.furtherTopicsTitle} />
+          )}
+          {(stage === "exercises" || stage === "review" || stage === "final_quiz") && questions.length > 0 && (
+            <>
+              <QuestionsView
+                questions={questions}
+                answers={answers}
+                onAnswerChange={(questionId, response) => setAnswers((previous) => ({ ...previous, [questionId]: response }))}
+              />
+              {canSubmit && (
+                <button className="button" disabled={submitEvaluation.isPending} onClick={handleSubmitEvaluation} type="button">
+                  {copy.submit}
+                </button>
+              )}
+            </>
+          )}
+          {submitEvaluation.isError && (
+            <p className="form-error" role="alert">
+              {copy.error}
+            </p>
+          )}
+          {result && (
+            <div className={result.attempt.passed ? "form-success" : "form-error"}>
+              <strong>
+                {result.attempt.passed ? copy.approved : copy.failed} {result.attempt.score}%
+              </strong>
+              <p>
+                {result.attempt.passed
+                  ? result.nextTopic
+                    ? `${copy.nextTopic}: ${result.nextTopic.title}`
+                    : copy.noNextTopic
+                  : `${copy.failedConcepts}: ${result.attempt.failedConcepts.join(", ") || copy.reviewAgain}`}
+              </p>
+              {!result.attempt.passed && (
+                <button
+                  className="button secondary"
+                  onClick={() => {
+                    setStage("notes");
+                    regenerate.mutate({ stage: "notes", focus: result.attempt.failedConcepts });
+                  }}
+                  type="button"
+                >
+                  {copy.reinforcement}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+    </main>
+  );
+}
