@@ -4,8 +4,9 @@ import {
   randomBytes,
 } from "node:crypto";
 import { z } from "zod";
+import type { Result } from "./result";
 
-export const aiProviderSchema = z.enum(["google", "anthropic", "openai", "groq", "openrouter"]);
+export const aiProviderSchema = z.literal("google");
 export const credentialStatusSchema = z.enum(["active", "revoked", "expired"]);
 export const credentialInputSchema = z.object({
   provider: aiProviderSchema,
@@ -45,8 +46,15 @@ export interface CredentialRepository {
   deleteByIdAndUserId(id: string, userId: string): Promise<boolean>;
 }
 
+export interface DiscoveredModel {
+  id: string;
+  displayName: string;
+  supportsStructured: boolean;
+}
+
 export interface CredentialValidationResult {
   ok: true;
+  models?: DiscoveredModel[];
 }
 
 export interface CredentialValidationError {
@@ -57,9 +65,19 @@ export interface CredentialValidationError {
 
 export type CredentialValidation = CredentialValidationResult | CredentialValidationError;
 
-export type CredentialResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; code: string; message: string };
+export type CredentialErrorCode =
+  | "INVALID_INPUT"
+  | "KEY_LIMIT_REACHED"
+  | "INVALID_KEY"
+  | "PROVIDER_UNAVAILABLE"
+  | "NOT_FOUND";
+
+export type CredentialResult<T> = Result<T, CredentialErrorCode>;
+
+/** Diagnostics only in development; never logs keys or full provider payloads (spec §7). */
+function logDiagnostic(message: string): void {
+  if (process.env.NODE_ENV !== "production") console.log(`[Credential Service] ${message}`);
+}
 
 function decodeEncryptionKey(value: string): Buffer {
   const key = Buffer.from(value, "base64");
@@ -90,19 +108,34 @@ export function createCredentialService(options: {
   encryptionKey: string;
   maxKeys?: number;
   validateKey(provider: AiProvider, key: string): Promise<CredentialValidation>;
+  /** Best-effort catalog update; a failure here must never block saving the key. */
+  onModelsDiscovered?(provider: AiProvider, models: DiscoveredModel[]): Promise<void>;
 }) {
   const maxKeys = options.maxKeys ?? 3;
 
   return {
     async addForUser(userId: string, input: unknown): Promise<CredentialResult<CredentialRecord>> {
       const parsed = credentialInputSchema.safeParse(input);
-      if (!parsed.success) return { ok: false, code: "INVALID_INPUT", message: "La key no es válida." };
-      if (await options.repository.countActiveByUserId(userId) >= maxKeys) {
-        return { ok: false, code: "KEY_LIMIT_REACHED", message: "Has alcanzado el límite de keys." };
+      if (!parsed.success) {
+        return { ok: false, error: { code: "INVALID_INPUT", message: "La key no es válida." } };
+      }
+      const activeCount = await options.repository.countActiveByUserId(userId);
+      logDiagnostic(`Active keys count for user ${userId}: ${activeCount}`);
+      if (activeCount >= maxKeys) {
+        return { ok: false, error: { code: "KEY_LIMIT_REACHED", message: "Has alcanzado el límite de keys." } };
       }
 
+      logDiagnostic(`Validating key with provider: ${parsed.data.provider}`);
       const validation = await options.validateKey(parsed.data.provider, parsed.data.key);
-      if (!validation.ok) return validation;
+      if (!validation.ok) return { ok: false, error: { code: validation.code, message: validation.message } };
+
+      if (validation.models?.length && options.onModelsDiscovered) {
+        try {
+          await options.onModelsDiscovered(parsed.data.provider, validation.models);
+        } catch (error) {
+          console.error("[Credential Service] Could not update the model catalog:", error instanceof Error ? error.name : "UnknownError");
+        }
+      }
 
       const encrypted = encryptSecret(parsed.data.key, options.encryptionKey);
       const record = await options.repository.create({
@@ -116,6 +149,7 @@ export function createCredentialService(options: {
         status: "active",
         lastCheckedAt: new Date(),
       });
+      logDiagnostic(`Record saved successfully with ID: ${record.id}`);
       return { ok: true, value: record };
     },
 
@@ -127,12 +161,12 @@ export function createCredentialService(options: {
       const deleted = await options.repository.deleteByIdAndUserId(id, userId);
       return deleted
         ? { ok: true, value: true }
-        : { ok: false, code: "NOT_FOUND", message: "La key no existe." };
+        : { ok: false, error: { code: "NOT_FOUND", message: "La key no existe." } };
     },
 
     async revealForUser(userId: string, id: string): Promise<CredentialResult<string>> {
       const record = await options.repository.findByIdAndUserId(id, userId);
-      if (!record) return { ok: false, code: "NOT_FOUND", message: "La key no existe." };
+      if (!record) return { ok: false, error: { code: "NOT_FOUND", message: "La key no existe." } };
       return { ok: true, value: decryptSecret({ ciphertext: record.encryptedKey, iv: record.iv, authTag: record.authTag, keyVersion: record.keyVersion }, options.encryptionKey) };
     },
   };

@@ -14,7 +14,3 @@ export function resolveUserRole(email: string, emailVerified: boolean, adminEmai
   }
   return "user";
 }
-
-export function canAccessAccount(identity: Pick<AuthIdentity, "status">): boolean {
-  return identity.status === "active";
-}

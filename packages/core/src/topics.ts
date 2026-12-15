@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Result } from "./result";
 
 export const topicModeSchema = z.enum(["full", "quick", "syllabus"]);
 export const topicLevelSchema = z.enum(["beginner", "intermediate", "advanced"]);
@@ -21,7 +22,25 @@ export type CreateDraftInput = z.infer<typeof createDraftSchema>;
 export interface TopicDraftRecord { id: string; userId: string; moduleId: string; mode: TopicMode; level: z.infer<typeof topicLevelSchema> | null; sourceText: string | null; sourceName: string | null; sourceMime: string | null; proposal: TopicProposal; status: "draft" | "confirmed" | "cancelled"; createdAt: Date; updatedAt: Date; }
 export interface TopicRecord { id: string; userId: string; moduleId: string; parentId: string | null; title: string; mode: TopicMode; level: z.infer<typeof topicLevelSchema> | null; position: number; status: string; createdAt: Date; updatedAt: Date; }
 
+export interface TopicTreeChild {
+  id: string;
+  title: string;
+  status: string;
+  position: number;
+  latestAttempt: { score: number; kind: string } | null;
+}
+
+export interface TopicTreeNode {
+  id: string;
+  title: string;
+  status: string;
+  position: number;
+  children: TopicTreeChild[];
+}
+
 export interface TopicRepository {
+  findByIdAndUserId(topicId: string, userId: string): Promise<TopicRecord | null>;
+  findTopicTreeByModuleId(moduleId: string, userId: string): Promise<TopicTreeNode[]>;
   moduleBelongsToUser(moduleId: string, userId: string): Promise<boolean>;
   createDraft(userId: string, input: CreateDraftInput, proposal: TopicProposal): Promise<TopicDraftRecord>;
   findDraftByIdAndUser(draftId: string, userId: string): Promise<TopicDraftRecord | null>;
@@ -31,12 +50,24 @@ export interface TopicRepository {
 }
 
 export type TopicErrorCode = "INVALID_INPUT" | "NOT_FOUND" | "STORAGE_ERROR";
-export type TopicResult<T> = { ok: true; value: T } | { ok: false; error: { code: TopicErrorCode; message: string } };
+export type TopicResult<T> = Result<T, TopicErrorCode>;
 
 function validateModeCount(mode: TopicMode, count: number): boolean { return mode === "quick" ? count >= 1 && count <= 3 : count >= 3 && count <= 12; }
 
 export function createTopicService(repository: TopicRepository) {
   return {
+    async getForUser(userId: string, topicId: string): Promise<TopicResult<TopicRecord>> {
+      try {
+        const topic = await repository.findByIdAndUserId(topicId, userId);
+        return topic ? { ok: true, value: topic } : { ok: false, error: { code: "NOT_FOUND", message: "Topic was not found." } };
+      } catch { return { ok: false, error: { code: "STORAGE_ERROR", message: "Topic could not be loaded." } }; }
+    },
+    async getTopicTreeForUser(userId: string, moduleId: string): Promise<TopicResult<TopicTreeNode[]>> {
+      try {
+        if (!(await repository.moduleBelongsToUser(moduleId, userId))) return { ok: false, error: { code: "NOT_FOUND", message: "Study module was not found." } };
+        return { ok: true, value: await repository.findTopicTreeByModuleId(moduleId, userId) };
+      } catch { return { ok: false, error: { code: "STORAGE_ERROR", message: "Topic tree could not be loaded." } }; }
+    },
     async createDraftForUser(userId: string, input: unknown): Promise<TopicResult<TopicDraftRecord>> {
       const parsed = createDraftSchema.safeParse(input);
       if (!parsed.success || !validateModeCount(parsed.success ? parsed.data.mode : "full", parsed.success ? parsed.data.items.length : 0)) return { ok: false, error: { code: "INVALID_INPUT", message: "Topic draft data is invalid." } };

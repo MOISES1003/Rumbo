@@ -3,11 +3,16 @@
   "version": "0.1.0",
   "description": "Dominio: servicios, casos de uso, esquemas Zod. SIN dependencias de Next ni de MCP",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
+  },
   "type": "module",
   "scripts": {
     "build": "tsc --build",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check --write",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
     "test": "vitest run"
   },
   "dependencies": {

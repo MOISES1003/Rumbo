@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Result } from "./result";
 
 export const moduleIconSchema = z.enum(["book-open", "code", "briefcase", "languages", "calculator", "flask", "palette"]);
 export const moduleColorSchema = z.enum(["violet", "blue", "green", "orange", "pink", "slate"]);
@@ -22,7 +23,15 @@ export interface StudyModuleRecord extends StudyModuleInput {
   updatedAt: Date;
 }
 
+/** Next topic suggested by the dashboard "continue" card (spec M8). */
+export interface ContinueTopicRecord {
+  id: string;
+  title: string;
+  module: { title: string; color: StudyModuleInput["color"] } | null;
+}
+
 export interface StudyModuleRepository {
+  findContinueTopic(userId: string): Promise<ContinueTopicRecord | null>;
   countActiveByUserId(userId: string): Promise<number>;
   listByUserId(userId: string, includeArchived: boolean): Promise<StudyModuleRecord[]>;
   findByIdAndUserId(id: string, userId: string): Promise<StudyModuleRecord | null>;
@@ -34,13 +43,23 @@ export interface StudyModuleRepository {
 }
 
 export type StudyModuleErrorCode = "INVALID_INPUT" | "LIMIT_REACHED" | "NOT_FOUND" | "STORAGE_ERROR";
-export type StudyModuleResult<T> = { ok: true; value: T } | { ok: false; error: { code: StudyModuleErrorCode; message: string } };
+export type StudyModuleResult<T> = Result<T, StudyModuleErrorCode>;
 
 export function createStudyModuleService(repository: StudyModuleRepository, maxActiveModules = 20) {
   return {
     async listByUserId(userId: string, includeArchived = false): Promise<StudyModuleResult<StudyModuleRecord[]>> {
       try { return { ok: true, value: await repository.listByUserId(userId, includeArchived) }; }
       catch { return { ok: false, error: { code: "STORAGE_ERROR", message: "Study modules could not be loaded." } }; }
+    },
+    async getForUser(userId: string, id: string): Promise<StudyModuleResult<StudyModuleRecord>> {
+      try {
+        const module = await repository.findByIdAndUserId(id, userId);
+        return module ? { ok: true, value: module } : { ok: false, error: { code: "NOT_FOUND", message: "Study module was not found." } };
+      } catch { return { ok: false, error: { code: "STORAGE_ERROR", message: "Study module could not be loaded." } }; }
+    },
+    async getContinueTopicForUser(userId: string): Promise<StudyModuleResult<ContinueTopicRecord | null>> {
+      try { return { ok: true, value: await repository.findContinueTopic(userId) }; }
+      catch { return { ok: false, error: { code: "STORAGE_ERROR", message: "Continue topic could not be loaded." } }; }
     },
     async createForUser(userId: string, input: unknown): Promise<StudyModuleResult<StudyModuleRecord>> {
       const parsed = moduleInputSchema.safeParse(input);

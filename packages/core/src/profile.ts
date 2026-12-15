@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AppError, Result } from "./result";
 
 export const learnerStyleSchema = z.object({
   detailLevel: z.enum(["concise", "detailed"]),
@@ -32,14 +33,9 @@ export interface LearnerProfileRepository {
 
 export type ProfileErrorCode = "PROFILE_NOT_FOUND" | "PROFILE_INVALID" | "PROFILE_STORAGE_ERROR";
 
-export interface ProfileError {
-  code: ProfileErrorCode;
-  message: string;
-}
+export type ProfileError = AppError<ProfileErrorCode>;
 
-export type ProfileResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: ProfileError };
+export type ProfileResult<T> = Result<T, ProfileErrorCode>;
 
 export function createLearnerProfileService(repository: LearnerProfileRepository) {
   return {
