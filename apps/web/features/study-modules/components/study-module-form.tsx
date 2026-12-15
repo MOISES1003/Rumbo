@@ -50,8 +50,8 @@ export function StudyModuleForm({
   });
 
   return (
-    <form className="module-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2>{isEditing ? labels.edit : labels.create}</h2>
+    <form className="mb-7 grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <h2 className="m-0">{isEditing ? labels.edit : labels.create}</h2>
       <div className="profile-grid">
         <TextField id="module-title" label={labels.titleField} maxLength={120} error={errors.title?.message} {...register("title")} />
         <Select id="module-icon" label={labels.iconField} {...register("icon")}>
@@ -71,7 +71,7 @@ export function StudyModuleForm({
           </option>
         ))}
       </Select>
-      <div className="form-actions">
+      <div className="flex gap-3">
         <Button type="submit" disabled={isSaving}>
           {isSaving ? labels.loading : isEditing ? labels.edit : labels.create}
         </Button>

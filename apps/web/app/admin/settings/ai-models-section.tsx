@@ -70,7 +70,7 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
         </p>
       )}
 
-      <form action={saveAiModelPreferencesAction} className="module-form" style={{ marginTop: "12px" }}>
+      <form action={saveAiModelPreferencesAction} className="mb-7 mt-3 grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]">
         <Select id="defaultModel" label={copy.defaultModel} name="defaultModel" defaultValue={preferences.defaultModel} required>
           {defaultOptions.map((modelId) => (
             <option key={modelId} value={modelId}>{modelId}{knownIds.has(modelId) ? "" : ` ${copy.unavailableSuffix}`}</option>
@@ -85,7 +85,7 @@ export function AiModelsSection({ catalog, preferences, lastSyncedAt, hasAdminKe
           </Select>
         </div>
         {missing.length > 0 && <p className="form-error" role="alert">{copy.missingWarning}</p>}
-        <div className="form-actions">
+        <div className="flex gap-3">
           <Button type="submit">{copy.save}</Button>
         </div>
       </form>

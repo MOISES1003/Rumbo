@@ -90,7 +90,7 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
       <h1>{draft ? copy.reviewTitle : copy.title}</h1>
       <p className="muted">{draft ? copy.reviewDescription : copy.description}</p>
       {!draft ? (
-        <form className="module-form" onSubmit={handleCreateDraft}>
+        <form className="mb-7 grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]" onSubmit={handleCreateDraft}>
           <div className="mode-grid">
             {(["full", "quick", "syllabus"] as TopicMode[]).map((value) => (
               <button className={`mode-card ${mode === value ? "selected" : ""}`} key={value} onClick={() => setMode(value)} type="button">
@@ -124,7 +124,7 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
           </Button>
         </form>
       ) : (
-        <section className="module-form">
+        <section className="mb-7 grid gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]">
           <div className="review-list">
             <label htmlFor="proposal-title">{copy.topicTitle}</label>
             <input
@@ -147,7 +147,7 @@ export function TopicWizardScreen({ moduleId }: { moduleId: string }) {
               </div>
             ))}
           </div>
-          <div className="form-actions">
+          <div className="flex gap-3">
             <Button disabled={loading || draft.proposal.items.length < 1} onClick={handleConfirm}>
               {loading ? messages.auth.common.loading : copy.confirm}
             </Button>

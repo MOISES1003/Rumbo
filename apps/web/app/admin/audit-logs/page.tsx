@@ -14,13 +14,13 @@ export default async function AdminAuditLogsPage() {
   const copy = messages.admin;
 
   return (
-    <main className="modules-page">
-      <header className="modules-header">
+    <main className="mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,72px)] py-10 max-md:px-5 max-md:py-8">
+      <header className="mb-7">
         <Link className="font-bold tracking-[-0.02em] text-primary" href="/dashboard">{messages.brand.name}</Link>
         <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
-        <div className="modules-title-row">
+        <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
-            <h1>{copy.auditLogs}</h1>
+            <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.auditLogs}</h1>
             <p className="muted">Historial de cambios y acciones realizadas en la administración.</p>
           </div>
           <Link className="button secondary" href="/admin">← Volver al panel</Link>

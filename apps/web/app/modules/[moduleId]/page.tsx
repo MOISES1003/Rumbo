@@ -30,11 +30,11 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
 
   return (
     <AppShell active="modules" showAdminLink={session.user.role === "admin"}>
-      <div className="modules-header">
+      <div className="mb-7">
         <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{module.title}</p>
-        <div className="modules-title-row">
+        <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
-            <h1>{module.title}</h1>
+            <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{module.title}</h1>
             {module.description && <p className="muted">{module.description}</p>}
             {module.objective && (
               <p className="muted">
@@ -48,7 +48,7 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
         </div>
       </div>
 
-      <section className="empty-card" style={{ marginBottom: "28px" }}>
+      <section className="mb-7 rounded-panel border border-border bg-surface p-[clamp(24px,5vw,48px)]">
         <h2 style={{ marginBottom: "8px", fontSize: "1.1rem" }}>
           {copy.progress.replace("{completed}", String(completedSubtopics)).replace("{total}", String(totalSubtopics))} ({progressPercent}%)
         </h2>
@@ -61,16 +61,16 @@ export default async function ModuleDetailPage({ params }: { params: { moduleId:
       <section>
         <h2 style={{ marginBottom: "16px" }}>{copy.map}</h2>
         {rootTopics.length === 0 ? (
-          <div className="empty-card">
-            <p className="muted">{copy.noTopics}</p>
-            <Link className="button dashboard-action" href={`/modules/${module.id}/topics/new`}>
+          <div className="rounded-panel border border-border bg-surface p-[clamp(24px,5vw,48px)]">
+            <p className="text-text-muted">{copy.noTopics}</p>
+            <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href={`/modules/${module.id}/topics/new`}>
               {messages.topics.title}
             </Link>
           </div>
         ) : (
           <div style={{ display: "grid", gap: "16px" }}>
             {rootTopics.map((root) => (
-              <details key={root.id} className="empty-card" open style={{ padding: "16px 20px" }}>
+              <details key={root.id} className="rounded-panel border border-border bg-surface px-5 py-4" open>
                 <summary style={{ cursor: "pointer", fontWeight: "700", fontSize: "1.1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>{root.title}</span>
                   <Badge style={{ marginLeft: "12px" }}>{copy.statuses[root.status as keyof typeof copy.statuses] ?? root.status}</Badge>

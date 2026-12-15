@@ -12,34 +12,34 @@ export default async function AdminOverviewPage() {
   const copy = messages.admin;
 
   return (
-    <main className="modules-page">
-      <header className="modules-header">
+    <main className="mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,72px)] py-10 max-md:px-5 max-md:py-8">
+      <header className="mb-7">
         <Link className="font-bold tracking-[-0.02em] text-primary" href="/dashboard">{messages.brand.name}</Link>
         <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
-        <div className="modules-title-row">
+        <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
-            <h1>{copy.title}</h1>
+            <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.title}</h1>
             <p className="muted">Panel de control y configuración global de la plataforma Rumbo.</p>
           </div>
           <Link className="button secondary" href="/dashboard">Volver al estudio</Link>
         </div>
       </header>
 
-      <section className="module-grid" style={{ marginTop: "28px" }}>
-        <Card className="module-card module-violet">
+      <section className="mt-7 grid gap-[18px] [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+        <Card className="grid gap-3 p-[22px]" style={{ borderTopWidth: 5, borderTopColor: "#7565d8" }}>
           <h2>{copy.settings}</h2>
           <p className="muted">Modifica los límites globales, nota mínima de aprobación y parámetros de IA.</p>
-          <Link className="button dashboard-action" href="/admin/settings">Gestionar ajustes</Link>
+          <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href="/admin/settings">Gestionar ajustes</Link>
         </Card>
-        <Card className="module-card module-blue">
+        <Card className="grid gap-3 p-[22px]" style={{ borderTopWidth: 5, borderTopColor: "#3d82d7" }}>
           <h2>{copy.users}</h2>
           <p className="muted">Supervisa cuentas de usuarios y gestiona su estado activo o suspendido.</p>
-          <Link className="button dashboard-action" href="/admin/users">Ver usuarios</Link>
+          <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href="/admin/users">Ver usuarios</Link>
         </Card>
-        <Card className="module-card module-green">
+        <Card className="grid gap-3 p-[22px]" style={{ borderTopWidth: 5, borderTopColor: "#3d9b73" }}>
           <h2>{copy.auditLogs}</h2>
           <p className="muted">Consulta el historial de acciones y cambios realizados por administradores.</p>
-          <Link className="button dashboard-action" href="/admin/audit-logs">Ver auditoría</Link>
+          <Link className="mt-5 inline-flex min-h-[46px] items-center justify-center rounded-control bg-primary px-4 font-bold text-white hover:bg-primary-strong" href="/admin/audit-logs">Ver auditoría</Link>
         </Card>
       </section>
     </main>

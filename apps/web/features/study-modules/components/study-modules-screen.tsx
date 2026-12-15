@@ -90,12 +90,12 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
 
   return (
     <>
-      <div className="modules-header">
+      <div className="mb-7">
         <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
-        <div className="modules-title-row">
+        <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
-            <h1>{copy.title}</h1>
-            <p className="muted">{copy.description}</p>
+            <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.title}</h1>
+            <p className="text-text-muted">{copy.description}</p>
           </div>
           <Button onClick={openCreate}>{copy.new}</Button>
         </div>
@@ -137,7 +137,7 @@ export function StudyModulesScreen({ initialModules }: { initialModules?: StudyM
       ) : modules.length === 0 ? (
         <EmptyState title={copy.empty} action={<Button onClick={openCreate}>{copy.new}</Button>} />
       ) : (
-        <section className="module-grid" aria-label={copy.title}>
+        <section className="grid gap-[18px] [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]" aria-label={copy.title}>
           {modules.map((module) => (
             <StudyModuleCard
               key={module.id}

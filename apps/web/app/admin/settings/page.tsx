@@ -59,13 +59,13 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
   }
 
   return (
-    <main className="modules-page">
-      <header className="modules-header">
+    <main className="mx-auto w-full max-w-[1180px] px-[clamp(20px,5vw,72px)] py-10 max-md:px-5 max-md:py-8">
+      <header className="mb-7">
         <Link className="font-bold tracking-[-0.02em] text-primary" href="/dashboard">{messages.brand.name}</Link>
         <p className="mt-6 text-[0.8rem] font-extrabold uppercase tracking-[0.08em] text-primary-strong">{copy.eyebrow}</p>
-        <div className="modules-title-row">
+        <div className="flex items-end justify-between gap-6 max-md:flex-col max-md:items-start">
           <div>
-            <h1>{copy.settings}</h1>
+            <h1 className="m-0 my-2 text-[clamp(2rem,5vw,3rem)] tracking-[-0.04em]">{copy.settings}</h1>
             <p className="muted">Establece los parámetros globales que rigen toda la plataforma.</p>
           </div>
           <Link className="button secondary" href="/admin">← Volver al panel</Link>
@@ -74,7 +74,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
 
       <AiModelsSection catalog={catalog} preferences={preferences} lastSyncedAt={lastSyncedAt} hasAdminKey={adminHasKey} feedback={parseFeedback(searchParams)} />
 
-      <form action={updateSettingsAction} className="module-form" style={{ maxWidth: "800px" }}>
+      <form action={updateSettingsAction} className="mb-7 grid max-w-[800px] gap-[18px] rounded-panel border border-border bg-surface p-[clamp(22px,4vw,36px)]">
         <div className="profile-grid">
           <TextField id="passScore" label="Nota mínima para aprobar (%) [50 - 100]" name="passScore" type="number" min="50" max="100" defaultValue={settings.passScore} required />
           <TextField id="examQuestionCount" label="Preguntas por examen [5 - 20]" name="examQuestionCount" type="number" min="5" max="20" defaultValue={settings.examQuestionCount} required />
@@ -105,7 +105,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
 
         <Textarea id="globalAnnouncement" label="Aviso global en la app (máx. 280 caracteres)" name="globalAnnouncement" maxLength={280} defaultValue={settings.globalAnnouncement} />
 
-        <div className="form-actions">
+        <div className="flex gap-3">
           <Button type="submit">{copy.save}</Button>
         </div>
       </form>
