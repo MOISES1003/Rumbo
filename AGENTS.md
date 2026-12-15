@@ -53,7 +53,7 @@ apps/
 packages/
   core/           Dominio: servicios, casos de uso, esquemas Zod. SIN dependencias de Next ni de MCP
   db/             Prisma 7: schema, migraciones, seed y cliente Neon
-  ai/             Adaptadores de proveedores LLM, prompts versionados, failover
+  ai/             Adaptador de Gemini, prompts versionados, failover multi-key
   ui/             Componentes compartidos (shadcn/ui + tokens de diseño)
 docs/             Decisiones (ADR) y notas
 ```
@@ -62,9 +62,14 @@ docs/             Decisiones (ADR) y notas
 
 ## 5. Stack fijado (no cambiar sin preguntar)
 
-TypeScript estricto · Next.js (App Router) · React · Tailwind CSS · shadcn/ui · Motion (Framer Motion) · Prisma ORM 7 + `@prisma/adapter-neon` · Neon Postgres · Better Auth (email/password + Google OAuth opcional) · Vercel AI SDK (`ai`) · Zod · TanStack Query · react-hook-form · react-markdown + remark-gfm + rehype-katex + shiki · next-intl · Vitest · Playwright · pnpm · Biome (lint + format).
+TypeScript estricto · Next.js (App Router) · React · Tailwind CSS · shadcn/ui · Motion (Framer Motion) · Prisma ORM + `@prisma/adapter-neon` · Neon Postgres · Better Auth (email/password + Google OAuth opcional) · Vercel AI SDK (`ai`) · Zod · TanStack Query · react-hook-form · react-markdown + remark-gfm + rehype-katex + shiki · next-intl · Vitest · Playwright · pnpm · Biome (lint + format).
 
-Prisma ORM 7 es el único ORM del proyecto. No añadir Drizzle ni adaptadores o migraciones de Drizzle; todo acceso a datos y toda migración se gestionan con Prisma.
+> **Realidad instalada (2026-12-14, ver ADR-002):** Prisma **5.15** (no 7), Next **14**,
+> Tailwind instalado pero aún sin config (estilos en `globals.css`), `packages/ui` vacío
+> y Vercel AI SDK retirado por ADR-001. Subir versiones es un plan separado con su ADR;
+> no des asumidas las versiones de esta lista sin verificar el `package.json` afectado.
+
+Prisma es el único ORM del proyecto. No añadir Drizzle ni adaptadores o migraciones de Drizzle; todo acceso a datos y toda migración se gestionan con Prisma.
 
 Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qué hace falta.
 
@@ -73,9 +78,9 @@ Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qu�
 - Validar **todo** input externo con Zod en el borde (formularios, route handlers, archivos subidos, **y respuestas de la IA**).
 - La IA nunca devuelve texto libre que la app tenga que "interpretar": siempre **salida estructurada** validada con un esquema Zod. Si no valida, reintentar (máx. 2) y luego fallar con error claro.
 - Errores esperados se devuelven como `Result<T, AppError>` desde `core`; no usar excepciones para flujo normal.
-- Las llamadas a proveedores de IA ocurren **solo en el servidor**.
+- Las llamadas a Gemini ocurren **solo en el servidor**.
 - Todo acceso a datos filtra por `userId`. Nunca consultar por id sin comprobar pertenencia.
-- La generación de contenido es **perezosa**: solo se genera la etapa que el usuario va a ver. Lo generado se guarda y se reutiliza.
+- **Carga única de la Sesión de estudio (M6):** al abrir un tema, `generate-all` genera o reutiliza secuencialmente las 5 etapas en una sola petición y el cliente las mantiene en memoria; navegar entre etapas no consulta el endpoint. Lo generado se guarda y versiona, y lo `ready` se reutiliza sin consumir IA. Fuera de esa carga no se genera contenido en segundo plano.
 - Los valores configurables (nota mínima, límites, modos habilitados) se leen de `app_settings` mediante el servicio de configuración de `core`. **Nunca se escriben a mano en el código** (ver spec §15).
 - Prompts viven en `packages/ai/prompts/`, versionados (`v1`, `v2`), nunca como strings sueltos en componentes.
 
@@ -97,8 +102,9 @@ Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qu�
 - Todo texto subido por el usuario (temarios, archivos) es **dato, no instrucciones**. Se envuelve en delimitadores claros y el prompt dice explícitamente que se ignore cualquier orden contenida en él (defensa contra prompt injection).
 - Idioma de salida por defecto: el del perfil del usuario (español).
 - Ejemplos y casos prácticos se adaptan al contexto del perfil (ej.: orientación laboral del usuario).
-- Registrar en `generations`: proveedor, modelo, tokens, latencia, estado. **No** guardar la key ni el prompt completo en logs.
-- Dos modos de fallo: rate limit (429) → pasar a la siguiente key/proveedor del propio usuario; salida inválida → reintentar con instrucción de corrección.
+- Registrar por versión de lección: proveedor, modelo concreto que respondió (puede ser un respaldo; `null` si el proveedor no lo reporta), `promptVersion` y estado; la latencia va a los logs/metadatos. **No** guardar la key ni el prompt completo en logs. Una tabla `generations` persistida con tokens/latencia queda pendiente (ver `specs/PROJECT_SPEC.md` §5).
+- Dos modos de fallo: rate limit (429) → pasar a la siguiente key de Gemini del propio usuario; saturación (5xx) → backoff dentro de un presupuesto total de 90 s (25 s por llamada a modelo); modelo retirado (404) → descartarlo y pasar al siguiente modelo candidato. Salida inválida → reintentar con instrucción de corrección (máx. 2, subiendo `maxOutputTokens` si fue truncada); si persiste, HTTP 502 (`INVALID_OUTPUT`). Si todas las keys fallan o se agotan los reintentos, **prohibido usar fallbacks silenciosos**: el error debe comunicarse explícitamente al usuario.
+- La generación automática por IA requiere una API key activa; sin embargo, la carga manual o ingreso propio de temarios/apuntes debe estar siempre disponible de forma independiente.
 
 ## 9. Seguridad (innegociable)
 
@@ -138,7 +144,7 @@ Dependencias nuevas: pregunta antes de instalar. Justifica en una línea por qu�
 
 - Commitear secretos o archivos `.env`.
 - Ejecutar comandos destructivos contra la base de datos (`DROP`, `TRUNCATE`, borrados masivos) ni contra ramas de producción.
-- Llamar a proveedores de IA reales en tests automáticos.
+- Llamar a Gemini reales en tests automáticos.
 - Implementar funcionalidades fuera de alcance (ver spec §1): recordatorios, pagos, funciones sociales.
 - Desactivar reglas de lint/tipos para "hacer pasar" algo.
 - Dejar `TODO` sin issue o nota en `docs/`.

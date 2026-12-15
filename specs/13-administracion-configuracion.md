@@ -27,11 +27,11 @@ Existe **un solo administrador** en todo el sistema. Es quien define las reglas 
 | Regeneraciones por etapa | 3 | 0 – 10 |
 | Generaciones por usuario por hora | 30 | 5 – 200 |
 | Módulos activos por usuario | 20 | 1 – 100 |
-| Keys de IA por usuario | 3 | 1 – 5 |
+| Keys de Gemini por usuario | 3 | 1 – 5 |
 | Tamaño máximo de archivo de temario (MB) | 5 | 1 – 10 |
 | Subtemas por tema generado (mín. / máx.) | 3 / 12 | 1 – 30 |
 | Modos de creación de tema habilitados (A, B, C) | todos | al menos uno |
-| Proveedores de IA habilitados | todos los soportados | al menos uno |
+| Modelo de Gemini por defecto y respaldos | `gemini-3.8-flash`, sin respaldos | modelos `available` del catálogo |
 | Modo mantenimiento (bloquea nuevas generaciones y muestra aviso) | apagado | sí / no |
 | Aviso global en la app (texto corto opcional) | vacío | máx. 280 caracteres |
 
@@ -78,6 +78,7 @@ Criterios de aceptación adicionales:
 - `users.role` (`user` | `admin`) y `users.status` (`active` | `suspended`).
 - `app_settings`: `key` (único), `value` (jsonb), `updated_by`, `updated_at`.
 - `admin_audit_log`: `admin_id`, `action`, `target`, `old_value`, `new_value`, `created_at`.
+- `ai_models`: catálogo de modelos de Gemini (`provider` fijo `"google"`, `modelId`, `displayName`, `status`, `source`, `supportsStructured`, `lastSeenAt`, `verifiedAt`, `deprecatedAt`, `lastErrorCode`, `metadata`; único por `provider + modelId`).
 
 ## 13.8 Seguridad específica
 
@@ -94,7 +95,26 @@ Criterios de aceptación adicionales:
 - Desde su cuenta, el administrador no puede ver módulos, perfiles ni lecciones de otros usuarios.
 - El administrador no puede suspenderse a sí mismo.
 
-## 13.10 Dependencias
+## 13.10 Catálogo de modelos de Gemini
+
+El panel `/admin/settings` incluye la sección **"Modelos de Gemini"**. El administrador:
+
+- Pulsa **"Actualizar modelos"** para consultar `GET /v1beta/models` con **su propia key** de Gemini (la primera activa). El resultado hace upsert en `ai_models` como `source = "admin_key"` y marca como `deprecated` los modelos que ya no aparecen, solo si la consulta fue exitosa.
+- La sincronización también se ejecuta automáticamente al entrar al panel si la última sync tiene más de 24 h y el admin tiene una key activa.
+- Elige el **modelo por defecto** y hasta **2 respaldos** (selects simples). Solo se pueden guardar modelos `available`; no se permiten duplicados.
+- Las preferencias se guardan en `app_settings` (`ai_model_preferences`) y cada cambio queda en `admin_audit_log` (`UPDATE_AI_MODEL_PREFERENCES`). La sync se audita como `SYNC_AI_MODELS`.
+- Sin key propia, el catálogo se completa con una **lista base en código** (`gemini-3.8-flash`, badge "sin verificar") y con los modelos que devuelven las keys de los usuarios al validarse (`source = "user_key"`). El admin puede elegir modelos sin tener key.
+- Si una generación devuelve 404 para un modelo, se marca `unreachable` con `lastErrorCode = "MODEL_NOT_FOUND"` para que el admin lo revise. Un fallo puntual no marca el modelo como deprecado global.
+
+Criterios de aceptación:
+
+- El admin sincroniza y ve el catálogo real; los modelos retirados aparecen como `deprecated`.
+- No puede guardar un modelo que no esté `available` ni repetir modelos.
+- La generación usa el modelo por defecto configurado y cae a los respaldos en orden.
+- Un 404 en runtime queda registrado y visible en el panel.
+- Ninguna key se expone en la UI, respuestas o logs.
+
+## 13.11 Dependencias
 
 - **Depende de:** M1 — Autenticación y onboarding.
 - **Depende de:** M2 — Perfil de aprendizaje.

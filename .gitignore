@@ -16,10 +16,9 @@ out
 # Vercel
 .vercel
 
-# Prisma
-prisma/migrations/**
-prisma/schema.prisma
-!.env*.*
+# Prisma: schema y migraciones viven en packages/db/prisma y SÍ se versionan
+# (la excepción anterior "!.env*.*" también des-ignoraba secretos como .env.local)
+!.env.example
 
 # Production
 dist

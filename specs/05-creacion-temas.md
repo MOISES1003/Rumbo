@@ -5,11 +5,11 @@
 ## Propósito y alcance
 
 El usuario crea temas dentro de un módulo usando uno de los 3 modos:
-- Modo A — Temario completo con IA: usuario escribe el tema y nivel; IA propone ruta de subtemas.
-- Modo B — Aprendizaje rápido: 1 a 3 lecciones con lo esencial.
-- Modo C — Cargar mi temario: pegar texto o subir PDF/DOCX/TXT/MD → extracción → IA lo estructura → pantalla de revisión obligatoria → confirmar.
+- Modo A — Temario completo con IA: usuario escribe el tema y nivel; IA propone ruta de subtemas (requiere key activa; sin fallbacks silenciosos si la IA falla).
+- Modo B — Aprendizaje rápido: 1 a 3 lecciones con lo esencial (requiere key activa).
+- Modo C — Cargar mi temario: pegar texto o subir PDF/DOCX/TXT/MD (permite carga manual propia disponible siempre).
 
-Dentro de un módulo se pueden mezclar los 3 modos. Los subtemas se crean como "pendientes" y su contenido se genera solo al abrirlos.
+Dentro de un módulo se pueden mezclar los 3 modos. Los subtemas se crean como "pendientes" y su contenido se genera al abrir su Sesión de estudio (carga única del tema, M6).
 
 ## Flujo y requisitos funcionales
 

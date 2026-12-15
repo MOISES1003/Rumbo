@@ -67,16 +67,16 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 
 ### M3 · Pasarela de IA (AI Gateway) y bóveda de keys
 
-- **Incluye:** gestión de keys por proveedor, adaptadores, failover, registro de uso.
-- **Proveedores MVP:** Google AI Studio (Gemini), Anthropic (API de Claude), OpenAI (API), Groq y OpenRouter (incluidos modelos `:free`). Cada key pertenece a un proveedor; OpenRouter usa su propia key aunque el modelo seleccionado sea de Anthropic u OpenAI. Las suscripciones de consumo de Claude o ChatGPT no sustituyen las credenciales de sus APIs.
+- **Incluye:** gestión de keys de Gemini, adaptador único, failover multi-key, catálogo de modelos, registro de uso.
+- **Proveedor único:** Google AI Studio (Gemini). Claude (Anthropic) y ChatGPT (OpenAI) por API son de pago (la suscripción de consumo no cubre la API) y Groq/OpenRouter quedaron descartados, así que Rumbo usa solo Gemini. Se conserva la columna `provider` con el valor `"google"` para no migrar datos ni bloquear una futura re-expansión.
 - **Funcionalidades:**
-  - Validar la key con una llamada mínima al guardarla.
-  - Cifrado AES-256-GCM; la UI solo muestra proveedor + últimos 4 caracteres.
+  - Validar la key con una llamada mínima al guardarla; los modelos descubiertos alimentan el catálogo (sin guardar la key ni el `userId`).
+  - Cifrado AES-256-GCM; la UI solo muestra los últimos 4 caracteres.
   - Eliminar key (borrado definitivo).
-  - Failover entre **las keys del propio usuario**, incluso de proveedores diferentes habilitados, si una devuelve 429 o un error recuperable. No usar credenciales de plataforma ni de otro usuario.
-  - Mensajes de error claros ("tu cuota diaria de Gemini se agotó, prueba mañana o agrega otra key").
-- **Límites:** 3 keys por usuario por defecto (configurable entre 1 y 5 desde ajustes globales); timeout de 45 s por llamada; 2 reintentos con espera creciente.
-- **Aceptación:** con dos keys y la primera simulando 429, la generación se completa con la segunda.
+  - Failover entre **las keys del propio usuario** si una devuelve 429 o falla la autenticación. El failover entre modelos candidatos lo define la configuración del admin (M13). No usar credenciales de plataforma ni de otro usuario.
+  - Mensajes de error claros ("tu cuota de Gemini se agotó, prueba más tarde o agrega otra key").
+- **Límites:** 3 keys por usuario por defecto (configurable entre 1 y 5 desde ajustes globales); presupuesto total de 90 s por generación; 25 s por llamada a un modelo; 1 reintento con espera creciente solo ante saturación.
+- **Aceptación:** con dos keys y la primera simulando 429, la generación se completa con la segunda. Una saturación (503) llega como HTTP 503 con `Retry-After`.
 
 ### M4 · Módulos de estudio
 
@@ -91,7 +91,7 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 - **Modo A — Temario completo con IA:** el usuario escribe el tema y el nivel; la IA propone una ruta de subtemas ordenada; el usuario revisa, reordena, elimina o agrega antes de confirmar.
 - **Modo B — Aprendizaje rápido:** 1 a 3 lecciones con lo esencial.
 - **Modo C — Cargar mi temario:** pegar texto o subir PDF/DOCX/TXT/MD → extracción de texto en servidor → la IA lo estructura en temas/subtemas → **pantalla de revisión obligatoria** → confirmar.
-- **Funcionalidades extra:** dentro de un módulo se pueden mezclar los tres modos; los subtemas se crean como "pendientes" y su contenido se genera solo al abrirlos.
+- **Funcionalidades extra:** dentro de un módulo se pueden mezclar los tres modos; los subtemas se crean como "pendientes" y su contenido se genera al abrir su Sesión de estudio (carga única del tema, M6).
 - El usuario puede iniciar explícitamente un tema específico adelantado sin completar otros temas generales. La estructura del temario conserva el orden recomendado para navegación, pero no impone un bloqueo global entre ramas.
 - **Límites:** archivo máx. 5 MB; texto extraído máx. 60 000 caracteres, procesado en bloques de ~8 000; subtemas generados por tema entre 3 y 12.
 - **Aceptación:** subir un PDF de temario produce una estructura editable; nada se guarda como definitivo sin confirmación.
@@ -100,14 +100,14 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 
 - **Flujo visible por tema específico:** 1) **Aprender** (`notes` + `reading`), 2) **Practicar** (`exercises` + `review`), 3) **Evaluar** (`final_quiz`). Las cinco etapas internas mantienen esquemas y persistencia propios, pero la interfaz las agrupa en estos tres pasos.
 - **Funcionalidades:**
-  - Generación perezosa por etapa, con streaming y botón cancelar.
+  - Carga única de la Sesión de estudio: al abrir un tema, una sola petición `generate-all` genera o reutiliza secuencialmente las 5 etapas y el cliente las mantiene en memoria; cambiar entre etapas no consulta el endpoint. Una etapa `ready` se reutiliza sin consumir IA. Streaming y botón cancelar quedan pendientes (ver `specs/06-motor-lecciones.md`).
   - Material de estudio estructurado por subtemas, con puntos clave, secciones y ejemplos; la IA devuelve datos validados, nunca HTML, componentes ni código de interfaz.
   - Lectura de profundización con Markdown, código resaltado y fórmulas.
-  - Regenerar una etapa con instrucción ("más simple", "más ejemplos").
-  - Todo lo generado se guarda y versiona.
-  - Al aprobar una evaluación, mostrar transición al siguiente tema recomendado. Solo generar la primera etapa del siguiente tema cuando el usuario continúe; el resto se genera cuando vaya a verlo.
+  - Regenerar una etapa con instrucción ("más simple", "más ejemplos") mediante el endpoint por etapa (`force` + foco opcional).
+  - Todo lo generado se guarda y versiona, con el modelo concreto que respondió cada etapa/versión (puede diferir si actuó un respaldo).
+  - Al aprobar una evaluación, mostrar transición al siguiente tema recomendado. Al continuar, su sesión ejecuta la misma carga única `generate-all`; no hay generación en segundo plano fuera de una sesión abierta. Un fallo parcial en la carga deja visibles las etapas obtenidas y reporta la faltante.
 - **Límites:** `max_tokens` aproximado por etapa — notes 1 500, reading 2 500, exercises 1 500, review 1 000, quiz 1 500. Máx. 3 regeneraciones por etapa.
-- **Aceptación:** abrir un subtema genera solo la primera etapa; volver a abrirlo no consume IA.
+- **Aceptación:** abrir la sesión hace una sola llamada; navegar entre etapas no llama al endpoint; volver a abrir reutiliza las etapas `ready` sin consumir IA.
 
 ### M7 · Evaluación y refuerzo
 
@@ -141,7 +141,7 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 ### M11 · Ajustes y privacidad
 
 - **Incluye:** editar perfil, gestionar keys, idioma, tema claro/oscuro, exportar mis datos, eliminar cuenta.
-- **Aviso visible:** los planes gratuitos de algunos proveedores pueden usar el contenido enviado para mejorar sus productos; no ingreses datos personales sensibles.
+- **Aviso visible:** Gemini puede usar el contenido enviado en sus planes gratuitos para mejorar sus productos; no ingreses datos personales sensibles.
 
 ### M12 · Sistema de diseño (transversal)
 
@@ -159,7 +159,7 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
 
 - **Arquitectura hexagonal ligera:** el dominio (`core`) no conoce a Next.js ni a MCP. La web y el servidor MCP son "adaptadores" que llaman a los mismos servicios.
 - **Contratos con Zod:** los mismos esquemas validan formularios, endpoints, archivos y respuestas de la IA.
-- **Generación perezosa + caché por usuario.**
+- **Generación bajo demanda al abrir la sesión + reutilización por usuario:** la Sesión de estudio carga las etapas una sola vez (`generate-all`) y las reutiliza de la caché local de la sesión; no se genera en segundo plano fuera de una sesión abierta.
 - **Todo filtrado por `userId`.**
 
 ### Diagrama lógico
@@ -173,7 +173,7 @@ Que cualquier persona pueda decir "quiero aprender X" y recibir, dentro de un bl
                               packages/db  packages/ai   (crypto, parsers)
                               (Prisma→Neon) (adaptadores LLM, prompts)
                                                    │
-                                     Gemini · Groq · OpenRouter (key del usuario)
+                                     Gemini (key del usuario)
 ```
 
 ### Estructura del repo
@@ -247,6 +247,8 @@ Reglas:
 - Las ramas generales son independientes; `locked` se usa solo cuando exista una dependencia explícita, no para imponer el orden global del temario.
 - Índices por `user_id` y por claves foráneas. Borrado en cascada al eliminar módulo o cuenta.
 - La tabla `generations` **no** guarda prompts completos ni keys.
+- `lesson_versions.model` guarda el modelo concreto que produjo esa versión (nullable y puede diferir entre etapas/versiones si actuó un respaldo; `null` si el proveedor no lo reporta), junto a `prompt_version`.
+- **Alcance actual:** no existe una tabla `generations` separada en la implementación; la trazabilidad vigente es por versión de lección (`model`, `prompt_version`, estado) más logs de servidor con tiempos/códigos. Persistir tokens y latencia en una tabla dedicada queda pendiente del modelo de datos.
 
 ---
 
@@ -256,7 +258,7 @@ Reglas:
 
 ```ts
 interface LLMProvider {
-  id: "google" | "anthropic" | "openai" | "groq" | "openrouter";
+  id: "google";
   validateKey(key: string): Promise<Result<void, AppError>>;
   generateStructured<T>(opts: {
     system: string;
@@ -267,6 +269,8 @@ interface LLMProvider {
   }): Promise<Result<T, AppError>>;
 }
 ```
+
+El resultado exitoso además expone `model`: el modelo concreto que produjo el valor (en el gateway, `model: string | null`; `null` si el proveedor no lo reporta, nunca un nombre inventado). Las lecciones persisten ese modelo por versión y por etapa, así un respaldo que respondió queda registrado como tal.
 
 ### Construcción del prompt (siempre en este orden)
 
@@ -300,7 +304,8 @@ interface LLMProvider {
 ### Límites de uso (app, no del proveedor)
 
 - 30 generaciones por usuario por hora (configurable).
-- 2 reintentos por llamada; luego, failover o error claro.
+- 1 reintento por llamada; luego, failover o error claro. Cada modelo tiene 25 s y el total no supera 90 s.
+- Salida inválida o truncada: hasta 2 reintentos con instrucción de corrección y más `maxOutputTokens`; si persiste, HTTP 502 (`INVALID_OUTPUT`).
 - Contexto: si el temario es largo, procesar por bloques y fusionar.
 
 ---
@@ -308,14 +313,15 @@ interface LLMProvider {
 ## 7. Seguridad y privacidad
 
 - Keys cifradas con AES-256-GCM, clave maestra en variable de entorno, nunca en el repo. Posibilidad de rotarla (versión de clave en el registro).
-- Llamadas a proveedores solo desde el servidor.
+- Llamadas a Gemini solo desde el servidor.
 - Markdown renderizado sin HTML crudo.
 - Subidas: lista blanca de tipos, límite de tamaño, extracción en servidor, sin ejecutar contenido.
 - Protección contra prompt injection: texto subido tratado como dato; las salidas se validan con Zod y nunca se ejecutan.
 - Autorización: cada consulta incluye `user_id`; tests que intentan acceder a datos de otro usuario deben fallar.
 - Cabeceras de seguridad, CSRF según el framework, cookies `httpOnly` y `secure`.
 - Privacidad: política corta y clara; exportar y eliminar datos desde ajustes.
-- Logs sin datos sensibles.
+- Logs sin datos sensibles: nunca API keys, prompts completos (system/user), URLs con credenciales ni secretos.
+- Diagnóstico de generación: en desarrollo se permiten `console.log` del contenido devuelto y ya validado por la IA (terminal del servidor y consola del navegador de la propia sesión) para saber qué devolvió el modelo en cada etapa. En producción los logs deben limitarse a metadatos (etapa, modelo, estado, tiempos, códigos de error); **pendiente:** aplicar esa restricción por entorno a los logs de contenido actuales.
 
 ---
 
@@ -482,8 +488,8 @@ Prisma ORM 7 se mantiene fijado mientras el adapter de Better Auth no sea compat
 | Nota mínima para aprobar                   | 70 % (configurable por el administrador)                                      |
 | Regeneraciones por etapa                   | 3                                                                             |
 | Generaciones por usuario                   | 30 por hora                                                                   |
-| Timeout de llamada a IA                    | 45 s                                                                          |
-| Reintentos                                 | 2                                                                             |
+| Timeout de llamada a IA                    | 25 s por modelo, 90 s de presupuesto total                                    |
+| Reintentos                                 | 1                                                                             |
 
 Son los valores por defecto. El administrador puede modificar la mayoría desde el panel (ver §15); la cantidad personal de ejercicios de práctica la elige cada usuario y no es un ajuste global. Los límites de seguridad duros (como el timeout) se mantienen en código.
 
@@ -514,8 +520,8 @@ Modo A — Temario completo con IA: usuario escribe el tema y nivel; IA propone 
 - **Aceptación:** subir un PDF de temario produce una estructura editable; nada se guarda como definitivo sin confirmación.
 
 ### M6 · Motor de lecciones
-Flujo por tema específico: 1) Aprender (notes + reading), 2) Practicar (exercises + review), 3) Evaluar (final_quiz). Generación perezosa por etapa con streaming y botón cancelar.
-- **Aceptación:** reabrir una lección no consume IA. Cada etapa se guarda y versiona.
+Flujo por tema específico: 1) Aprender (notes + reading), 2) Practicar (exercises + review), 3) Evaluar (final_quiz). Carga única `generate-all` al abrir la sesión (genera o reutiliza las 5 etapas); navegar entre etapas usa la memoria local del cliente. Streaming y botón cancelar quedan pendientes.
+- **Aceptación:** una sola llamada al abrir la sesión y ninguna al cambiar de etapa; reabrir no consume IA en etapas `ready`. Cada etapa se guarda y versiona, con el modelo que la respondió.
 
 ### M7 · Evaluación y refuerzo
 Ejercicios de práctica con solución oculta, preguntas de repaso, examen final de cada tema general. Preguntas de opción múltiple, verdadero/falso y respuesta corta. Explicación de cada respuesta. Nota mínima definida por el administrador (70% por defecto).
@@ -534,8 +540,8 @@ Servidor stdio que expone el dominio de estudio como herramientas/recursos. Tool
 - **Aceptación:** la IA de terminal lista tus módulos mediante MCP.
 
 ### M11 · Ajustes y privacidad
-Editar perfil, gestionar keys, idioma, tema claro/oscuro, exportar mis datos, eliminar cuenta. Aviso visible sobre planes gratuitos de proveedores.
-- **Aviso visible:** los planes gratuitos de algunos proveedores pueden usar el contenido enviado para mejorar sus productos; no ingreses datos personales sensibles.
+Editar perfil, gestionar keys, idioma, tema claro/oscuro, exportar mis datos, eliminar cuenta.
+- **Aviso visible:** Gemini puede usar el contenido enviado en sus planes gratuitos para mejorar sus productos; no ingreses datos personales sensibles. Cada key comparte la cuota de su proyecto de Google.
 
 ### M12 · Sistema de diseño (transversal)
 Tokens de diseño: colores, tipografía, espaciado, movimiento. Componentes: tarjeta de módulo, mapa de ruta, visor de lección, visor de cuestionario.
@@ -550,7 +556,7 @@ Panel `/admin`, un solo administrador (definido por `ADMIN_EMAIL`). Configuraci�
 
 ## 14. Decisiones abiertas / por verificar
 
-- **Cuotas y términos de los proveedores gratuitos:** cambian seguido; revisar antes de implementar cada adaptador.
+- **Cuotas y términos de Gemini:** cambian seguido; revisar antes de ajustar el catálogo o los límites.
 - **Límites de ejecución en Vercel (plan gratuito):** confirmar duración máxima de funciones; usar streaming para evitar cortes.
 - **Neon:** confirmar condiciones actuales del plan gratuito (almacenamiento, suspensión por inactividad).
 - **Auth:** confirmar la documentación vigente de Better Auth al implementar; email/contraseña es el flujo principal y Google OAuth es opcional.
@@ -583,11 +589,11 @@ Existe **un solo administrador** en todo el sistema. Es quien define las reglas 
 | Regeneraciones por etapa                                         | 3                    | 0 – 10              |
 | Generaciones por usuario por hora                                | 30                   | 5 – 200             |
 | Módulos activos por usuario                                      | 20                   | 1 – 100             |
-| Keys de IA por usuario                                           | 3                    | 1 – 5               |
+| Keys de Gemini por usuario                                     | 3                    | 1 – 5               |
 | Tamaño máximo de archivo de temario (MB)                         | 5                    | 1 – 10              |
 | Subtemas por tema generado (mín. / máx.)                         | 3 / 12               | 1 – 30              |
 | Modos de creación de tema habilitados (A, B, C)                  | todos                | al menos uno        |
-| Proveedores de IA habilitados                                    | todos los soportados | al menos uno        |
+| Modelo de Gemini por defecto y respaldos                         | `gemini-3.8-flash`, sin respaldos | modelos `available` del catálogo |
 | Modo mantenimiento (bloquea nuevas generaciones y muestra aviso) | apagado              | sí / no             |
 | Aviso global en la app (texto corto opcional)                    | vacío                | máx. 280 caracteres |
 

@@ -16,12 +16,15 @@ Las cinco etapas internas mantienen esquemas y persistencia propios, pero la int
 
 ## Funcionalidades
 
-- Generación perezosa por etapa, con streaming y botón cancelar.
+- Carga única de la Sesión de estudio: al abrir un tema, una sola petición `POST /api/topics/[topicId]/lessons/generate-all` genera o reutiliza secuencialmente las 5 etapas (`notes`, `reading`, `exercises`, `review`, `final_quiz`) y el cliente las mantiene en memoria. Cambiar entre Apuntes, Lectura, Ejercicios, Repaso y Cuestionario **no** ejecuta ninguna consulta al endpoint. Una etapa ya `ready` se reutiliza sin consumir IA.
+- La regeneración explícita de una etapa (p. ej. refuerzo por conceptos fallados) usa `POST /api/topics/[topicId]/lessons/[stage]` con `force` y foco opcional, y actualiza solo esa etapa en la memoria del cliente.
+- **Pendiente:** streaming y botón cancelar durante la generación; hasta implementarlos, la carga muestra su estado y progreso por logs en servidor y navegador.
 - Material de estudio estructurado por subtemas, con puntos clave, secciones y ejemplos; la IA devuelve datos validados, nunca HTML, componentes ni código de interfaz.
 - Lectura de profundización con Markdown, código resaltado y fórmulas.
 - Regenerar una etapa con instrucción ("más simple", "más ejemplos").
-- Todo lo generado se guarda y versiona.
-- Al aprobar una evaluación, mostrar transición al siguiente tema recomendado. Solo generar la primera etapa del siguiente tema cuando el usuario continúe; el resto se genera cuando vaya a verlo.
+- Todo lo generado se guarda y versiona. Cada versión registra el `promptVersion` y el modelo concreto que respondió esa etapa (puede diferir entre etapas si actuó un respaldo; `null`/`unknown` si el proveedor no lo reporta).
+- Al aprobar una evaluación, mostrar transición al siguiente tema recomendado. Al continuar, la Sesión de estudio del nuevo tema ejecuta la misma carga única `generate-all` (con reutilización de versiones `ready`); no se genera contenido en segundo plano fuera de una sesión abierta.
+- Si una etapa de la carga inicial falla, las demás pueden mostrarse y esa etapa se reporta sin contenido; si ninguna carga, se muestra error visible con reintento de la carga única.
 
 ## Límites
 
@@ -30,8 +33,10 @@ Las cinco etapas internas mantienen esquemas y persistencia propios, pero la int
 
 ## Criterios de aceptación
 
-- Abrir un subtema genera solo la primera etapa; volver a abrirlo no consume IA.
-- Cada etapa se guarda y versiona independientemente.
+- Abrir la Sesión de estudio ejecuta una sola llamada a `generate-all`; navegar entre etapas no ejecuta ninguna consulta al endpoint.
+- Volver a abrir el tema (o reintentar la carga) reutiliza las etapas `ready` sin consumir IA.
+- Cada etapa se guarda y versiona independientemente, con el modelo concreto que la generó.
+- Un fallo parcial deja visibles las etapas cargadas y reporta la faltante; sin etapas cargadas hay error visible y reintento.
 
 ## Hitos y dependencias
 

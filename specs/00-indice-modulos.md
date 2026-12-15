@@ -31,7 +31,7 @@ Implementar los módulos en el siguiente orden, uno a la vez. **No avances a un 
 3. **M3 — Pasarela de IA y bóveda de keys:** gestión de las keys de IA del usuario. Requiere M1 completado.
 4. **M4 — Módulos de estudio:** CRUD de módulos y temas. Requiere M1 y M2.
 5. **M5 — Creación de temas:** los 3 modos (IA, rápido, cargar temario). Requiere M1, M2, M3.
-6. **M6 — Motor de lecciones:** generación perezosa por etapas (notes → reading → exercises). Requiere M1-M5.
+6. **M6 — Motor de lecciones:** carga única `generate-all` de las 5 etapas al abrir la sesión, con reutilización de versiones listas (notes → reading → exercises → review → final_quiz). Requiere M1-M5.
 7. **M7 — Evaluación y refuerzo:** ejercicios, repaso, cuestionario. Requiere M1-M6.
 8. **M8 — Progreso y dashboard:** visualización de avance y continuidad. Requiere M1-M7.
 9. **M9 — Notas y exportación:** exportar apuntes a Markdown/PDF. Fase posterior a MVP. Requiere M1-M7.
