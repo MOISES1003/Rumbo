@@ -1,6 +1,8 @@
+
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "../../",
     "outDir": "./.next/",
     "baseUrl": ".",
     "paths": {
@@ -9,11 +11,7 @@
       "@rumbo/ai": ["../../packages/ai/src/index.ts"],
       "@rumbo/db": ["../../packages/db/index.ts"]
     },
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "noEmit": true,
     "incremental": true,
@@ -32,7 +30,5 @@
     "messages/**/*",
     ".next/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

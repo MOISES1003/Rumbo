@@ -1,5 +1,6 @@
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
+import { resolveUserRole } from "@rumbo/core";
 import { db } from "@rumbo/db";
 import { getGoogleProviderConfig } from "./auth-config";
 
@@ -56,10 +57,8 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          if (adminEmail && user.email.toLowerCase() === adminEmail && user.emailVerified) {
-            return { data: { ...user, role: "admin" } };
-          }
-          return undefined;
+          const role = resolveUserRole(user.email, user.emailVerified, adminEmail);
+          return role === "admin" ? { data: { ...user, role } } : undefined;
         },
       },
     },

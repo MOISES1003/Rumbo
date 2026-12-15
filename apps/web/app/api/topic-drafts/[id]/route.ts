@@ -1,11 +1,10 @@
-import { createTopicService } from "@rumbo/core";
-import { auth } from "@/lib/auth";
-import { createTopicRepository } from "@/lib/topics";
+import { container } from "@/lib/container";
+import { getActiveUserIdFromRequest } from "@/lib/session";
 
 async function serviceFor(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session || session.user.status === "suspended") return null;
-  return { userId: session.user.id, service: createTopicService(createTopicRepository()) };
+  const userId = await getActiveUserIdFromRequest(request);
+  if (!userId) return null;
+  return { userId, service: container.topics() };
 }
 
 export async function GET(request: Request, context: { params: { id: string } }) {

@@ -40,11 +40,15 @@
     "explore": "Explorar sin IA",
     "profile": "Completar perfil de aprendizaje",
     "exploreDescription": "Podrás conocer Rumbo, pero la generación de contenido estará desactivada hasta completar tu configuración.",
-    "back": "Cerrar sesión"
+    "back": "Cerrar sesión",
+    "exploreError": "No pudimos guardar tu elección. Inténtalo de nuevo."
   },
   "dashboard": {
     "title": "Tu espacio de estudio",
     "welcome": "Continúa donde te quedaste.",
+    "continue": "Continuar donde lo dejaste",
+    "continueAction": "Seguir estudiando",
+    "noContinue": "No tienes ningún tema en curso. Elige un módulo y comienza tu primera lección.",
     "emptyTitle": "Tu próximo avance empieza aquí",
     "emptyDescription": "Cuando completes tu configuración podrás crear tu primer módulo de estudio.",
     "profile": "Perfil de aprendizaje",
@@ -56,6 +60,57 @@
     "deleteConfirmation": "Esta acción eliminará tu cuenta y tus datos de estudio. ¿Quieres continuar?",
     "deleteError": "No pudimos eliminar la cuenta. Inténtalo de nuevo.",
     "admin": "Administración"
+  },
+  "admin": {
+    "title": "Panel de Administración",
+    "eyebrow": "Gestión global",
+    "settings": "Configuración global",
+    "auditLogs": "Registro de auditoría",
+    "users": "Gestión de usuarios",
+    "save": "Guardar cambios",
+    "saved": "Configuración guardada correctamente.",
+    "error": "No pudimos completar la operación. Revisa los valores e inténtalo de nuevo.",
+    "suspend": "Suspender",
+    "activate": "Activar",
+    "unauthorized": "Acceso no autorizado.",
+    "models": {
+      "title": "Modelos de Gemini",
+      "description": "Actualiza el catálogo con tu propia key de Gemini y elige el modelo por defecto y sus respaldos para todos los usuarios.",
+      "sync": "Actualizar modelos",
+      "lastSync": "Última actualización: {date}.",
+      "neverSynced": "El catálogo aún no se ha verificado con una key real.",
+      "syncNeedsKey": "Guarda una key de Gemini para poder verificarlo.",
+      "defaultModel": "Modelo por defecto",
+      "fallback1": "Respaldo 1",
+      "fallback2": "Respaldo 2",
+      "none": "Sin respaldo",
+      "unavailableSuffix": "(no disponible)",
+      "missingWarning": "Algún modelo seleccionado ya no está disponible. Elige otro antes de guardar.",
+      "save": "Guardar modelos",
+      "catalogTitle": "Ver catálogo ({count} modelos)",
+      "lastError": "Último error: {code}",
+      "keyHint": "El catálogo se verifica con la key de Gemini que guardaste.",
+      "keyLink": "Gestionar mi key",
+      "status": {
+        "available": "Disponible",
+        "deprecated": "Retirado",
+        "unreachable": "No responde"
+      },
+      "source": {
+        "seed": "Lista base sin verificar",
+        "admin_key": "Verificado con tu key",
+        "user_key": "Aprendido de una key de usuario",
+        "runtime": "Detectado en tiempo de ejecución"
+      },
+      "feedback": {
+        "synced": "Catálogo actualizado: {count} modelos.",
+        "saved": "Modelos guardados correctamente.",
+        "invalid": "La selección no es válida: revisa que los modelos estén disponibles y no se repitan.",
+        "noKey": "No tienes una key de Gemini guardada. Guárdala en «Keys de IA» para actualizar el catálogo.",
+        "configuration": "Falta la configuración de cifrado del servidor (ENCRYPTION_KEY).",
+        "syncError": "No pudimos consultar los modelos de Gemini. Inténtalo de nuevo en unos minutos."
+      }
+    }
   },
   "modules": {
     "eyebrow": "Rutas de aprendizaje",
@@ -79,6 +134,17 @@
     "archiveConfirmation": "¿Quieres archivar este módulo? Podrás consultarlo desde la vista de archivados.",
     "deleteConfirmation": "¿Quieres eliminar este módulo y sus temas? Esta acción no se puede deshacer.",
     "error": "No pudimos completar la operación. Inténtalo de nuevo.",
+    "map": "Mapa de ruta",
+    "studyTopic": "Estudiar",
+    "statuses": {
+      "locked": "Bloqueado",
+      "available": "Disponible",
+      "in_progress": "En curso",
+      "completed": "Completado"
+    },
+    "evaluations": "Calificaciones de evaluaciones",
+    "score": "Nota: {score}% ({kind})",
+    "noEvaluations": "Sin evaluaciones registradas",
     "icons": { "book-open": "Libro", "code": "Código", "briefcase": "Trabajo", "languages": "Idiomas", "calculator": "Cálculo", "flask": "Ciencia", "palette": "Creatividad" },
     "colors": { "violet": "Violeta", "blue": "Azul", "green": "Verde", "orange": "Naranja", "pink": "Rosa", "slate": "Pizarra" }
   },
@@ -108,6 +174,7 @@
     "learn": "Aprender",
     "practice": "Practicar",
     "evaluate": "Evaluar",
+    "estudiar": "Estudiar tema",
     "notes": "Apuntes",
     "reading": "Lectura",
     "exercises": "Ejercicios",
@@ -116,6 +183,8 @@
     "loading": "Preparando esta etapa...",
     "regenerate": "Regenerar etapa",
     "submit": "Enviar respuestas",
+    "glossaryTitle": "Glosario",
+    "furtherTopicsTitle": "Temas para seguir",
     "approved": "¡Aprobado!",
     "failed": "Necesitas refuerzo.",
     "nextTopic": "Siguiente tema recomendado",
@@ -157,10 +226,9 @@
   },
   "credentials": {
     "eyebrow": "Bóveda de IA",
-    "title": "Tus keys de IA",
-    "description": "Conecta tus proveedores para habilitar la generación de contenido. Tus keys se cifran antes de guardarse.",
-    "provider": "Proveedor",
-    "key": "API key",
+    "title": "Tus keys de Gemini",
+    "description": "Conecta hasta tres keys de Gemini para habilitar la generación de contenido. Tus keys se cifran antes de guardarse.",
+    "key": "API key de Gemini",
     "add": "Conectar key",
     "adding": "Validando y guardando...",
     "empty": "Aún no has conectado ninguna key.",
@@ -170,9 +238,25 @@
     "expired": "Expirada",
     "remove": "Eliminar",
     "removeConfirmation": "¿Quieres eliminar esta key? Esta acción no se puede deshacer.",
-    "addError": "No pudimos validar la key. Revisa el proveedor y vuelve a intentarlo.",
+    "addError": "No pudimos validar la key de Gemini. Revísala y vuelve a intentarlo.",
     "removeError": "No pudimos eliminar la key.",
     "back": "Volver al dashboard",
-    "providers": { "google": "Google", "anthropic": "Anthropic", "openai": "OpenAI", "groq": "Groq", "openrouter": "OpenRouter" }
+    "openConsole": "Abrir consola",
+    "providers": { "google": "Gemini" },
+    "disclaimer": "Cada key de Gemini comparte la cuota de su proyecto de Google. Para que el respaldo entre keys funcione de verdad, usa keys de proyectos o cuentas distintas. No ingreses datos personales sensibles.",
+    "exportData": "Exportar mis datos",
+    "helpTitle": "¿Cómo obtener esta API key?",
+    "guides": {
+      "google": {
+        "title": "Google AI Studio (Gemini)",
+        "steps": [
+          "Entra a Google AI Studio (aistudio.google.com).",
+          "Inicia sesión con tu cuenta de Google.",
+          "Haz clic en 'Get API key' (Obtener clave de API).",
+          "Copia tu clave y pégala aquí."
+        ],
+        "url": "https://aistudio.google.com"
+      }
+    }
   }
 }

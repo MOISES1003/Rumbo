@@ -1,8 +1,8 @@
 import { db } from "@rumbo/db";
-import { auth } from "@/lib/auth";
+import { getRawSessionFromRequest } from "@/lib/session";
 
 export async function POST(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getRawSessionFromRequest(request);
   if (!session) {
     return Response.json({ error: "UNAUTHENTICATED" }, { status: 401 });
   }
